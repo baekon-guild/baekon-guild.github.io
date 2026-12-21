@@ -309,7 +309,31 @@
     .guide-cat { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
     .guide-title { font-size: 15.5px; font-weight: 800; }
     .guide-body { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.65; }
-    .guide-date { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+    .guide-date { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+    .guide-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .guide-filter-btn { appearance: none; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
+    .guide-filter-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+    .guide-filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .guide-sec { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; margin-top: 10px; }
+    .guide-sec-title { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .guide-sub-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .guide-sub-row:last-child { margin-bottom: 0; }
+    .guide-sub-label { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .guide-kv-list { display: flex; flex-direction: column; gap: 5px; }
+    .guide-kv-item { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; line-height: 1.5; }
+    .g-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; flex-shrink: 0; margin-top: 2px; }
+    .g-badge.req { background: var(--rose-bg); color: var(--rose); }
+    .g-badge.rec { background: var(--teal-soft); color: var(--teal); }
+    .g-badge.main { background: var(--blue-bg); color: var(--blue); }
+    .guide-text-block { font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+    .guide-link { color: var(--blue); text-decoration: underline; font-weight: 700; word-break: break-all; }
+    .guide-link:hover { opacity: 0.8; }
+    .tpl-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .tpl-box-title { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .tpl-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .tpl-field .input, .tpl-field .textarea { width: 100%; }
+    .tpl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) { .tpl-grid-2 { grid-template-columns: 1fr; } }
 
     .calc-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
     .calc-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
@@ -578,6 +602,15 @@
                 <button type="button" id="publishGuidesBtn" class="btn btn-teal btn-sm" style="display:none;">☁️ 공략 서버 반영</button>
               </div>
             </div>
+            <div id="guideFilterBar" class="guide-filter-bar">
+              <button type="button" class="guide-filter-btn active" data-gcat="ALL">전체</button>
+              <button type="button" class="guide-filter-btn" data-gcat="토벌전">토벌전</button>
+              <button type="button" class="guide-filter-btn" data-gcat="대항전">대항전</button>
+              <button type="button" class="guide-filter-btn" data-gcat="불꽃늑대">불꽃늑대</button>
+              <button type="button" class="guide-filter-btn" data-gcat="보스대전">보스대전</button>
+              <button type="button" class="guide-filter-btn" data-gcat="수련장">수련장</button>
+              <button type="button" class="guide-filter-btn" data-gcat="기타/공지">기타/공지</button>
+            </div>
             <div id="guidesList" class="guide-list"></div>
           </div>
 
@@ -683,18 +716,72 @@
 
   <!-- 공략 작성/수정 모달 (관리자 전용) -->
   <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:620px;">
       <div class="modal-head">
         <div>
           <div id="guideModalTitle" class="modal-title">새 공략 작성</div>
-          <div class="modal-sub">작성 후 '공략 서버 반영' 버튼을 눌러야 길드원들에게 공개됩니다.</div>
+          <div class="modal-sub">컨텐츠를 선택하고 항목별로 작성한 뒤 '공략 서버 반영'을 눌러주세요.</div>
         </div>
         <button type="button" id="closeGuideModalBtn" class="btn btn-icon">✕</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
-        <input type="text" id="guideCatInput" class="input" style="width:100%;" placeholder="분류 (예: 토벌전, 대항전, 세팅팁, 공지)" />
-        <input type="text" id="guideTitleInput" class="input" style="width:100%;" placeholder="공략 제목" />
-        <textarea id="guideBodyInput" class="textarea" placeholder="공략 내용을 자유롭게 작성하세요."></textarea>
+      <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:16px;">
+        <div class="tpl-grid-2">
+          <div class="tpl-field">
+            <label>컨텐츠 선택</label>
+            <select id="guideCatInput" class="select" style="width:100%;">
+              <option value="토벌전">토벌전</option>
+              <option value="대항전">대항전</option>
+              <option value="불꽃늑대">불꽃늑대</option>
+              <option value="보스대전">보스대전</option>
+              <option value="수련장">수련장</option>
+              <option value="기타/공지">기타/공지</option>
+            </select>
+          </div>
+          <div class="tpl-field">
+            <label>공략 제목</label>
+            <input type="text" id="guideTitleInput" class="input" placeholder="예: 토벌전 기본 세팅 및 빌드" />
+          </div>
+        </div>
+
+        <div class="tpl-box">
+          <div class="tpl-box-title">1. 프리셋</div>
+          <div class="tpl-grid-2">
+            <div class="tpl-field">
+              <label>(1) 유물 · 필수</label>
+              <input type="text" id="tplArtifactReq" class="input" placeholder="필수 유물 입력" />
+            </div>
+            <div class="tpl-field">
+              <label>(1) 유물 · 권장</label>
+              <input type="text" id="tplArtifactRec" class="input" placeholder="권장 유물 입력" />
+            </div>
+          </div>
+          <div class="tpl-field">
+            <label>(2) 동료 · 메인 동료 ×1 (권장)</label>
+            <input type="text" id="tplCompMain" class="input" placeholder="메인 동료 1명 입력" />
+          </div>
+          <div class="tpl-grid-2">
+            <div class="tpl-field">
+              <label>(2) 동료 · 서브 동료 ×6 (필수)</label>
+              <input type="text" id="tplCompSubReq" class="input" placeholder="필수 서브 동료 입력" />
+            </div>
+            <div class="tpl-field">
+              <label>(2) 동료 · 서브 동료 ×6 (권장)</label>
+              <input type="text" id="tplCompSubRec" class="input" placeholder="권장 서브 동료 입력" />
+            </div>
+          </div>
+          <div class="tpl-field">
+            <label>(3) 장비 &amp; 어빌리티</label>
+            <textarea id="tplEquip" class="textarea" style="min-height:76px;" placeholder="장비 세팅, 잠재능력, 어빌리티 등 입력"></textarea>
+          </div>
+        </div>
+
+        <div class="tpl-box">
+          <div class="tpl-box-title">2. 빌드 &amp; 컨트롤</div>
+          <div class="tpl-field">
+            <label>텍스트 또는 링크 입력 (https://... 입력 시 자동 클릭 연결)</label>
+            <textarea id="tplBuild" class="textarea" style="min-height:96px;" placeholder="빌드 순서, 컨트롤 팁 또는 참고 영상/공략 링크(https://...)를 입력하세요."></textarea>
+          </div>
+        </div>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" id="cancelGuideBtn" class="btn">취소</button>
@@ -770,6 +857,7 @@
       let guidesList = [];
       let guidesDirty = false;
       let editingGuideId = null;
+      let currentGuideFilter = 'ALL';
 
       let guildChartInstance = null;
       let memberChartInstance = null;
@@ -1629,33 +1717,98 @@
       }
 
       // Feature 5: Guides & Simulator
+      function linkifyText(str) {
+        const escaped = escapeHtml(str || '');
+        return escaped.replace(/(https?:\/\/[^\s<>"']+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="guide-link">$1</a>');
+      }
+
+      function renderGuideContentHtml(g) {
+        const t = g.template;
+        if (!t) {
+          return `<div class="guide-body">${linkifyText(g.body || '')}</div>`;
+        }
+        const hasArtifact = t.artifactReq || t.artifactRec;
+        const hasComp = t.compMain || t.compSubReq || t.compSubRec;
+        const hasEquip = t.equip;
+        const hasPreset = hasArtifact || hasComp || hasEquip;
+        const hasBuild = t.build;
+
+        let html = '';
+        if (hasPreset) {
+          html += `<div class="guide-sec"><div class="guide-sec-title">1. 프리셋</div>`;
+          if (hasArtifact) {
+            html += `<div class="guide-sub-row"><div class="guide-sub-label">(1) 유물</div><div class="guide-kv-list">`;
+            if (t.artifactReq) html += `<div class="guide-kv-item"><span class="g-badge req">필수</span><span>${linkifyText(t.artifactReq)}</span></div>`;
+            if (t.artifactRec) html += `<div class="guide-kv-item"><span class="g-badge rec">권장</span><span>${linkifyText(t.artifactRec)}</span></div>`;
+            html += `</div></div>`;
+          }
+          if (hasComp) {
+            html += `<div class="guide-sub-row"><div class="guide-sub-label">(2) 동료</div><div class="guide-kv-list">`;
+            if (t.compMain) html += `<div class="guide-kv-item"><span class="g-badge main">메인×1 권장</span><span>${linkifyText(t.compMain)}</span></div>`;
+            if (t.compSubReq) html += `<div class="guide-kv-item"><span class="g-badge req">서브×6 필수</span><span>${linkifyText(t.compSubReq)}</span></div>`;
+            if (t.compSubRec) html += `<div class="guide-kv-item"><span class="g-badge rec">서브×6 권장</span><span>${linkifyText(t.compSubRec)}</span></div>`;
+            html += `</div></div>`;
+          }
+          if (hasEquip) {
+            html += `<div class="guide-sub-row"><div class="guide-sub-label">(3) 장비 &amp; 어빌리티</div><div class="guide-text-block">${linkifyText(t.equip)}</div></div>`;
+          }
+          html += `</div>`;
+        }
+        if (hasBuild) {
+          html += `<div class="guide-sec"><div class="guide-sec-title">2. 빌드 &amp; 컨트롤</div><div class="guide-text-block">${linkifyText(t.build)}</div></div>`;
+        }
+        return html || `<div class="guide-body">${linkifyText(g.body || '')}</div>`;
+      }
+
       function renderGuidesList() {
         const el = document.getElementById('guidesList');
-        if (guidesList.length === 0) {
+        const filtered = currentGuideFilter === 'ALL'
+          ? guidesList
+          : guidesList.filter(g => (g.category || '기타/공지') === currentGuideFilter || (currentGuideFilter === '기타/공지' && !['토벌전','대항전','불꽃늑대','보스대전','수련장'].includes(g.category)));
+
+        if (filtered.length === 0) {
           el.innerHTML = '<div style="padding:24px; text-align:center; color:var(--muted); font-size:13.5px;">등록된 공략이 없습니다.</div>';
           return;
         }
-        el.innerHTML = guidesList.map(g => `
+        el.innerHTML = filtered.map(g => `
           <div class="guide-item">
             <div class="guide-head">
-              <div><span class="guide-cat">${escapeHtml(g.category || '공략')}</span><span class="guide-title">${escapeHtml(g.title)}</span></div>
+              <div><span class="guide-cat">${escapeHtml(g.category || '기타/공지')}</span><span class="guide-title">${escapeHtml(g.title)}</span></div>
               ${userRole === 'admin' ? `<div style="display:flex; gap:5px; flex-shrink:0;">
                 <button type="button" class="btn btn-sm" data-edit-guide="${escapeHtml(g.id)}">수정</button>
                 <button type="button" class="btn btn-danger btn-sm" data-del-guide="${escapeHtml(g.id)}">삭제</button>
               </div>` : ''}
             </div>
-            <div class="guide-body">${escapeHtml(g.body)}</div>
+            ${renderGuideContentHtml(g)}
             <div class="guide-date tnum">최종 수정: ${escapeHtml(g.updatedAt || '-')}</div>
           </div>
         `).join('');
       }
 
+      document.getElementById('guideFilterBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.guide-filter-btn');
+        if (!btn) return;
+        currentGuideFilter = btn.getAttribute('data-gcat');
+        document.querySelectorAll('.guide-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderGuidesList();
+      });
+
+      function resetGuideModalFields() {
+        document.getElementById('guideCatInput').value = currentGuideFilter !== 'ALL' ? currentGuideFilter : '토벌전';
+        document.getElementById('guideTitleInput').value = '';
+        document.getElementById('tplArtifactReq').value = '';
+        document.getElementById('tplArtifactRec').value = '';
+        document.getElementById('tplCompMain').value = '';
+        document.getElementById('tplCompSubReq').value = '';
+        document.getElementById('tplCompSubRec').value = '';
+        document.getElementById('tplEquip').value = '';
+        document.getElementById('tplBuild').value = '';
+      }
+
       addGuideBtn.addEventListener('click', () => {
         editingGuideId = null;
         document.getElementById('guideModalTitle').textContent = '새 공략 작성';
-        document.getElementById('guideCatInput').value = '';
-        document.getElementById('guideTitleInput').value = '';
-        document.getElementById('guideBodyInput').value = '';
+        resetGuideModalFields();
         guideModal.classList.add('open');
       });
 
@@ -1668,9 +1821,18 @@
           if (!g) return;
           editingGuideId = editId;
           document.getElementById('guideModalTitle').textContent = '공략 수정';
-          document.getElementById('guideCatInput').value = g.category || '';
+          const catSel = document.getElementById('guideCatInput');
+          const validCats = ['토벌전','대항전','불꽃늑대','보스대전','수련장','기타/공지'];
+          catSel.value = validCats.includes(g.category) ? g.category : '기타/공지';
           document.getElementById('guideTitleInput').value = g.title || '';
-          document.getElementById('guideBodyInput').value = g.body || '';
+          const t = g.template || {};
+          document.getElementById('tplArtifactReq').value = t.artifactReq || '';
+          document.getElementById('tplArtifactRec').value = t.artifactRec || '';
+          document.getElementById('tplCompMain').value = t.compMain || '';
+          document.getElementById('tplCompSubReq').value = t.compSubReq || '';
+          document.getElementById('tplCompSubRec').value = t.compSubRec || '';
+          document.getElementById('tplEquip').value = t.equip || '';
+          document.getElementById('tplBuild').value = t.build || g.body || '';
           guideModal.classList.add('open');
         } else if (delId) {
           if (!confirm('이 공략을 삭제하시겠습니까?')) return;
@@ -1682,16 +1844,28 @@
       });
 
       document.getElementById('saveGuideBtn').addEventListener('click', () => {
-        const cat = document.getElementById('guideCatInput').value.trim() || '공략';
+        const cat = document.getElementById('guideCatInput').value || '토벌전';
         const title = document.getElementById('guideTitleInput').value.trim();
-        const body = document.getElementById('guideBodyInput').value.trim();
-        if (!title || !body) { alert('제목과 내용을 모두 입력해 주세요.'); return; }
+        const template = {
+          artifactReq: document.getElementById('tplArtifactReq').value.trim(),
+          artifactRec: document.getElementById('tplArtifactRec').value.trim(),
+          compMain: document.getElementById('tplCompMain').value.trim(),
+          compSubReq: document.getElementById('tplCompSubReq').value.trim(),
+          compSubRec: document.getElementById('tplCompSubRec').value.trim(),
+          equip: document.getElementById('tplEquip').value.trim(),
+          build: document.getElementById('tplBuild').value.trim()
+        };
+        const hasAnyContent = Object.values(template).some(v => v.length > 0);
+        if (!title || !hasAnyContent) {
+          alert('공략 제목과 최소 1개 이상의 항목을 입력해 주세요.');
+          return;
+        }
         const today = toLocalDateStr(new Date());
         if (editingGuideId) {
           const idx = guidesList.findIndex(x => x.id === editingGuideId);
-          if (idx >= 0) guidesList[idx] = { ...guidesList[idx], category: cat, title, body, updatedAt: today };
+          if (idx >= 0) guidesList[idx] = { ...guidesList[idx], category: cat, title, template, body: '', updatedAt: today };
         } else {
-          guidesList.unshift({ id: 'g_' + Date.now(), category: cat, title, body, updatedAt: today });
+          guidesList.unshift({ id: 'g_' + Date.now(), category: cat, title, template, body: '', updatedAt: today });
         }
         guidesDirty = true;
         publishGuidesBtn.style.display = 'inline-flex';
