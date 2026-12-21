@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>메이플 키우기 길드원 컨텐츠 점수</title>
+  <title>백온 길드 컨텐츠 관리 v2</title>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f8f5ef;
@@ -60,7 +61,6 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -69,100 +69,39 @@
       line-height: 1.5;
       transition: background 0.2s ease, color 0.2s ease;
     }
-
     .tnum { font-variant-numeric: tabular-nums; }
 
-    /* Drop Overlay (Admin Only) */
+    /* Drop Overlay */
     #dropOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(20, 16, 12, 0.65);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      pointer-events: none;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(20, 16, 12, 0.65); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 24px; pointer-events: none;
     }
     #dropOverlay.active { display: flex; }
-
     .drop-overlay-box {
-      border: 3px dashed var(--accent);
-      background: var(--surface);
-      color: var(--ink);
-      border-radius: 24px;
-      padding: 48px 56px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-      max-width: 460px;
-      width: 100%;
+      border: 3px dashed var(--accent); background: var(--surface); color: var(--ink);
+      border-radius: 24px; padding: 48px 56px; text-align: center; box-shadow: var(--shadow-lg); max-width: 460px; width: 100%;
     }
     .drop-overlay-box .icon { font-size: 46px; margin-bottom: 12px; }
     .drop-overlay-box h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
     .drop-overlay-box p { font-size: 14px; color: var(--muted); }
 
     /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    }
-    .header-inner {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 20px;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
+    header { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .header-inner { max-width: 1260px; margin: 0 auto; padding: 0 20px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #e39f49);
-      color: #fff; display: grid; place-items: center;
-      font-weight: 900; font-size: 16px; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(201, 122, 43, 0.3);
-    }
-    .brand-title {
-      font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .guild-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--accent-soft); color: var(--accent);
-      font-size: 12px; font-weight: 800; padding: 3px 10px;
-      border-radius: 999px; flex-shrink: 0;
-    }
-    .role-badge {
-      display: none; align-items: center; font-size: 11px; font-weight: 800;
-      padding: 3px 8px; border-radius: 999px; flex-shrink: 0;
-    }
+    .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #e39f49); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guild-pill { display: inline-flex; align-items: center; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; flex-shrink: 0; }
+    .role-badge { display: none; align-items: center; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; }
     .role-badge.admin { display: inline-flex; background: var(--teal-soft); color: var(--teal); }
     .role-badge.member { display: inline-flex; background: var(--surface-soft); color: var(--muted); border: 1px solid var(--border); }
-
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      appearance: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
     }
     .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -170,191 +109,100 @@
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
     .btn-teal:hover { opacity: 0.92; }
+    .btn-danger { background: var(--rose-bg); border-color: transparent; color: var(--rose); }
+    .btn-danger:hover { opacity: 0.85; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .btn-icon { padding: 8px 10px; }
 
-    main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+    main { max-width: 1260px; margin: 0 auto; padding: 24px 20px 64px; }
 
-    /* Auth Screen */
-    #authView {
-      min-height: calc(100vh - 150px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 40px 32px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-    }
-    .auth-icon {
-      width: 64px; height: 64px; margin: 0 auto 18px;
-      border-radius: 18px; background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; font-size: 28px;
-    }
+    /* Auth */
+    #authView { min-height: calc(100vh - 150px); display: flex; align-items: center; justify-content: center; }
+    .auth-card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 40px 32px; text-align: center; box-shadow: var(--shadow-lg); }
+    .auth-icon { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 28px; }
     .auth-card h1 { font-size: 21px; font-weight: 800; margin-bottom: 8px; }
     .auth-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 24px; }
     .auth-form { display: flex; flex-direction: column; gap: 12px; }
-    .auth-input {
-      width: 100%; font-family: inherit; font-size: 16px; font-weight: 700;
-      text-align: center; letter-spacing: 0.12em;
-      padding: 13px 16px; border-radius: 12px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface-soft); color: var(--ink); outline: none;
-    }
+    .auth-input { width: 100%; font-family: inherit; font-size: 16px; font-weight: 700; text-align: center; letter-spacing: 0.12em; padding: 13px 16px; border-radius: 12px; border: 1.5px solid var(--border-strong); background: var(--surface-soft); color: var(--ink); outline: none; }
     .auth-input:focus { border-color: var(--accent); }
     .auth-error { font-size: 12.5px; font-weight: 700; color: var(--rose); min-height: 18px; }
 
-    /* Data Update Info Bar */
+    /* Info & Publish Bars */
     .data-date-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 14px;
-      margin-bottom: 16px;
-      font-size: 12.5px;
-      color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; margin-bottom: 14px; font-size: 12.5px; color: var(--muted);
     }
-    .data-date-main {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .data-date-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--emerald);
-      flex-shrink: 0;
-    }
-    .data-date-note {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
+    .data-date-main { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); flex-wrap: wrap; }
+    .data-date-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--emerald); flex-shrink: 0; }
+    .snapshot-select { font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--ink); background: var(--surface-soft); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; outline: none; }
 
-    /* Admin Publish Banner */
     #publishBanner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--teal-soft);
-      border: 1px solid var(--teal);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 16px;
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--teal-soft); border: 1px solid var(--teal); border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;
     }
     #publishBanner.visible { display: flex; }
     .publish-msg { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-    .publish-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .publish-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    /* Empty / Upload Screen (Admin fallback when data.json missing) */
-    #uploadView {
-      min-height: calc(100vh - 180px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
+    #uploadView { min-height: calc(100vh - 180px); display: none; align-items: center; justify-content: center; }
     #uploadView.visible { display: flex; }
-    .upload-card {
-      width: 100%; max-width: 580px; background: var(--surface);
-      border: 2px dashed var(--border-strong); border-radius: 24px;
-      padding: 48px 32px; text-align: center; box-shadow: var(--shadow); cursor: pointer;
-    }
+    .upload-card { width: 100%; max-width: 580px; background: var(--surface); border: 2px dashed var(--border-strong); border-radius: 24px; padding: 48px 32px; text-align: center; box-shadow: var(--shadow); cursor: pointer; }
     .upload-card:hover { border-color: var(--accent); background: var(--surface-soft); }
     .upload-card h1 { font-size: 21px; font-weight: 800; margin-bottom: 10px; }
     .upload-card p { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
 
-    .error-banner {
-      display: none; margin: 0 auto 18px; padding: 12px 16px; border-radius: 12px;
-      background: var(--rose-bg); color: var(--rose);
-      border: 1px solid rgba(190, 18, 60, 0.25); font-size: 13px; font-weight: 600; text-align: center;
-    }
+    .error-banner { display: none; margin: 0 auto 16px; padding: 12px 16px; border-radius: 12px; background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(190,18,60,0.25); font-size: 13px; font-weight: 600; text-align: center; }
     .error-banner.visible { display: block; }
 
-    /* App View */
+    /* App View & Tabs */
     #appView { display: none; }
     #appView.visible { display: block; }
-
-    .tabs-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
-    }
-    .tabs {
-      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap;
-    }
-    .tab-btn {
-      appearance: none; border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 13.5px; font-weight: 700;
-      padding: 8px 16px; border-radius: 9px; cursor: pointer; transition: all 0.15s ease;
-    }
+    .tabs-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
+    .tab-btn { appearance: none; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 14px; border-radius: 9px; cursor: pointer; transition: all 0.15s ease; }
     .tab-btn:hover { color: var(--ink); }
-    .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(201, 122, 43, 0.28); }
+    .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(201,122,43,0.28); }
 
-    .season-selector {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 4px;
-    }
+    .season-selector { display: inline-flex; align-items: center; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
     .season-label { font-size: 12px; font-weight: 800; color: var(--muted); padding: 0 8px 0 10px; }
-    .season-btn {
-      appearance: none; border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 12.5px; font-weight: 700;
-      padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
-    }
+    .season-btn { appearance: none; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
     .season-btn:hover { color: var(--ink); background: var(--surface-hover); }
     .season-btn.active { background: var(--teal); color: #fff; }
-
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     /* KPI */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
     .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
     .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
+    /* Delta badges */
+    .delta-up { font-size: 11px; font-weight: 800; color: var(--emerald); }
+    .delta-down { font-size: 11px; font-weight: 800; color: var(--rose); }
+    .delta-flat { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .delta-new { font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 5px; background: var(--blue-bg); color: var(--blue); }
+    .hide-delta .delta-wrap { display: none; }
+
     /* Toolbar */
-    .toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 14px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
     .toolbar-left, .toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .input, .select {
+    .input, .select, .textarea {
       font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ink);
-      background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 9px; padding: 8px 12px; outline: none;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; outline: none;
     }
-    .input:focus, .select:focus { border-color: var(--accent); }
-    .input { width: 210px; }
-    .toggle-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .input { width: 200px; }
+    .textarea { width: 100%; min-height: 150px; resize: vertical; line-height: 1.6; font-weight: 500; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; }
     .toggle-label input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
 
     /* Table */
     .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 920px; }
-    thead th {
-      background: var(--surface-soft); border-bottom: 1px solid var(--border);
-      padding: 13px 12px; font-size: 12.5px; font-weight: 800; color: var(--muted);
-      text-align: center; white-space: nowrap; cursor: pointer; user-select: none;
-    }
+    table { width: 100%; border-collapse: collapse; min-width: 940px; }
+    thead th { background: var(--surface-soft); border-bottom: 1px solid var(--border); padding: 13px 10px; font-size: 12.5px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; cursor: pointer; user-select: none; }
     thead th:first-child { text-align: left; padding-left: 18px; }
     thead th:hover { background: var(--surface-hover); color: var(--ink); }
     thead th.sorted { color: var(--accent); background: var(--accent-soft); }
@@ -367,24 +215,20 @@
     tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s ease; cursor: pointer; }
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: var(--surface-hover); }
-    tbody td { padding: 12px; text-align: center; vertical-align: middle; font-size: 14px; }
+    tbody td { padding: 11px 10px; text-align: center; vertical-align: middle; font-size: 14px; }
     tbody td:first-child { text-align: left; padding-left: 18px; }
 
     .member-cell { display: flex; align-items: center; gap: 11px; }
-    .rank-num {
-      width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
-      font-size: 12px; font-weight: 800; color: var(--muted);
-      background: var(--surface-soft); border: 1px solid var(--border); flex-shrink: 0;
-    }
+    .rank-num { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); background: var(--surface-soft); border: 1px solid var(--border); flex-shrink: 0; }
     .rank-num.top-1 { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border: none; }
     .rank-num.top-2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; border: none; }
     .rank-num.top-3 { background: linear-gradient(135deg, #c27849, #9a572d); color: #fff; border: none; }
-    .member-name { font-size: 14.5px; font-weight: 800; line-height: 1.25; }
+    .member-name { font-size: 14.5px; font-weight: 800; line-height: 1.25; display: flex; align-items: center; gap: 6px; }
     .member-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .bp-text { font-weight: 800; white-space: nowrap; }
-    .composite-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 58px; padding: 5px 10px; border-radius: 10px; font-size: 15px; font-weight: 900; }
+    .composite-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; padding: 4px 10px; border-radius: 10px; font-size: 15px; font-weight: 900; }
     .score-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
-    .score-badge { display: inline-block; min-width: 42px; padding: 3px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 800; }
+    .score-badge { display: inline-block; min-width: 40px; padding: 3px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 800; }
     .pct-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
     .pct-pos { color: var(--emerald); }
     .pct-neg { color: var(--rose); }
@@ -397,26 +241,35 @@
     .tier-none { background: var(--surface-soft); color: var(--muted); }
     .missing-star { font-size: 11px; color: var(--muted); margin-left: 2px; vertical-align: super; }
 
-    .table-footer {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border);
-      background: var(--surface-soft); font-size: 12px; color: var(--muted);
-    }
+    .table-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-soft); font-size: 12px; color: var(--muted); }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
     .legend-dot { width: 9px; height: 9px; border-radius: 3px; }
 
-    /* Hall of Fame & Diagnosis */
-    .hof-section { margin-bottom: 28px; }
+    /* Cards & Sections */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow); margin-bottom: 18px; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .section-heading h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .section-heading .sub-badge { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+    .sub-badge { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; }
+
+    /* Trend & Roster Diff */
+    .chart-box { position: relative; height: 320px; width: 100%; }
+    .avg-diff-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 18px; }
+    .avg-diff-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .avg-diff-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .avg-diff-val { font-size: 18px; font-weight: 900; }
+
+    .roster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+    .roster-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .roster-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .roster-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .roster-item { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; padding: 8px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); }
+    .roster-summary-box { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px; font-size: 14px; font-weight: 700; }
+
+    /* Hall of Fame & All Comments */
+    .hof-section { margin-bottom: 26px; }
     .hof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .hof-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column;
-      gap: 14px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
+    .hof-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; cursor: pointer; transition: transform 0.15s ease; }
     .hof-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
     .hof-card.gold { border-top: 4px solid #f59e0b; }
     .hof-card.silver { border-top: 4px solid #94a3b8; }
@@ -424,9 +277,9 @@
     .hof-card.worst { border-top: 4px solid var(--rose); }
     .hof-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .hof-medal { font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
-    .hof-medal.gold { background: rgba(245, 158, 11, 0.16); color: #d97706; }
-    .hof-medal.silver { background: rgba(148, 163, 184, 0.2); color: #64748b; }
-    .hof-medal.bronze { background: rgba(194, 120, 73, 0.18); color: #b45309; }
+    .hof-medal.gold { background: rgba(245,158,11,0.16); color: #d97706; }
+    .hof-medal.silver { background: rgba(148,163,184,0.2); color: #64748b; }
+    .hof-medal.bronze { background: rgba(194,120,73,0.18); color: #b45309; }
     .hof-medal.worst { background: var(--rose-bg); color: var(--rose); }
     .hof-name { font-size: 19px; font-weight: 900; }
     .hof-meta { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
@@ -442,12 +295,29 @@
     .hof-card.worst .hof-comment { border-left: 3px solid var(--rose); }
     .hof-card.worst .hof-comment strong { color: var(--rose); }
 
+    .all-comments-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .comment-row-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; cursor: pointer; transition: border-color 0.15s ease; }
+    .comment-row-card:hover { border-color: var(--accent); }
+    .comment-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+    .tag-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+
+    /* Guides & Calculator */
+    .guide-calc-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    .guide-list { display: flex; flex-direction: column; gap: 12px; }
+    .guide-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .guide-cat { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+    .guide-title { font-size: 15.5px; font-weight: 800; }
+    .guide-body { font-size: 13.5px; color: var(--ink); white-space: pre-wrap; line-height: 1.65; }
+    .guide-date { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+    .calc-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .calc-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .calc-field input { width: 100%; }
+    .calc-result { background: var(--surface-soft); border: 1px solid var(--border); border-left: 4px solid var(--teal); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
     /* Formula */
-    .formula-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    .doc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 28px; box-shadow: var(--shadow); }
-    .doc-card h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
     .doc-accent-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--accent); display: inline-block; }
-    .doc-card p { font-size: 14.5px; margin-bottom: 12px; }
     .formula-box { background: var(--surface-soft); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 16px 20px; margin: 14px 0; font-size: 14.5px; font-weight: 800; line-height: 1.75; overflow-x: auto; }
     .weight-table { width: 100%; min-width: 0; border-collapse: collapse; margin: 14px 0; border: 1px solid var(--border); }
     .weight-table th, .weight-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13.5px; text-align: left; }
@@ -457,28 +327,26 @@
     .note-list li strong { color: var(--accent); }
 
     /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 100; background: rgba(15, 12, 9, 0.58);
-      backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(15,12,9,0.58); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 480px; padding: 24px; box-shadow: var(--shadow-lg); }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: var(--shadow-lg); }
     .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
     .modal-title { font-size: 20px; font-weight: 800; }
     .modal-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .modal-bars { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .modal-bars { display: flex; flex-direction: column; gap: 11px; margin-bottom: 16px; }
     .bar-row { display: flex; flex-direction: column; gap: 5px; }
     .bar-row.muted { opacity: 0.42; }
     .bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
     .bar-track { height: 9px; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .hof-grid { grid-template-columns: 1fr; }
+      .hof-grid, .roster-grid, .all-comments-grid, .guide-calc-grid { grid-template-columns: 1fr; }
+      .avg-diff-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .avg-diff-grid, .calc-inputs { grid-template-columns: 1fr; }
       .header-inner { padding: 0 14px; }
       .brand-title { font-size: 15px; }
       .input { width: 100%; }
@@ -492,7 +360,7 @@
     <div class="drop-overlay-box">
       <div class="icon">📂</div>
       <h2>새 길드 JSON 파일을 여기에 놓으세요</h2>
-      <p>미리보기 로드 후 '사이트에 바로 반영' 버튼으로 전체 길드원에게 배포할 수 있습니다.</p>
+      <p>기존 누적 기록 뒤에 새 주차 데이터로 추가됩니다.</p>
     </div>
   </div>
 
@@ -505,7 +373,7 @@
         <span id="roleBadge" class="role-badge"></span>
       </div>
       <div class="header-actions">
-        <button type="button" id="adminUploadBtn" class="btn btn-teal" style="display:none;">📂 JSON 업데이트</button>
+        <button type="button" id="adminUploadBtn" class="btn btn-teal" style="display:none;">📂 JSON 누적 추가</button>
         <button type="button" id="logoutBtn" class="btn" style="display:none;">로그아웃</button>
         <button type="button" id="themeBtn" class="btn btn-icon" title="다크/라이트 테마 전환">🌙</button>
       </div>
@@ -529,44 +397,51 @@
       </div>
     </section>
 
-    <!-- 데이터 미등록 시 관리자용 업로드 화면 -->
+    <!-- 데이터 미등록 시 관리자 업로드 화면 -->
     <section id="uploadView">
       <div id="uploadCard" class="upload-card" role="button" tabindex="0">
         <div style="font-size:42px; margin-bottom:14px;">📂</div>
         <h1>등록된 data.json이 없습니다</h1>
-        <p>관리자 권한으로 로그인되었습니다. 수집한 길드원 JSON 파일을 여기에 드롭하거나 선택하여 첫 데이터를 등록해 주세요.</p>
+        <p>관리자 권한으로 로그인되었습니다. 길드원 JSON 파일을 여기에 드롭하거나 선택하여 첫 데이터를 등록해 주세요.</p>
         <button type="button" id="selectFileBtn" class="btn btn-primary" style="padding:11px 22px; font-size:14px;">JSON 파일 선택하기</button>
       </div>
     </section>
 
-    <!-- 메인 결과 화면 -->
+    <!-- 메인 화면 -->
     <section id="appView">
-      <!-- 데이터 기준 일자 표시 바 -->
+      <!-- 기준 일자 & 주차 선택 바 -->
       <div class="data-date-bar">
         <div class="data-date-main">
           <span class="data-date-dot"></span>
           <span id="dataUpdatedText" class="tnum">데이터 기준: 확인 중...</span>
+          <select id="snapshotSelect" class="snapshot-select" title="조회할 주차 선택"></select>
         </div>
-        <div class="data-date-note">※ 표시된 시각은 데이터 파일(data.json) 최종 업데이트 일자 기준입니다.</div>
+        <div class="data-date-note">※ 표시된 시각은 데이터 파일(data.json) 업데이트 일자 기준입니다.</div>
       </div>
 
-      <!-- 관리자 전용: 새 JSON 업로드 시 뜨는 서버 반영 배너 -->
+      <!-- 관리자 전용 배포 배너 -->
       <div id="publishBanner">
-        <div id="publishMsg" class="publish-msg">새 JSON 파일이 로드되었습니다 (현재 내 화면 미리보기 상태).</div>
+        <div id="publishMsg" class="publish-msg">새 JSON이 누적 미리보기에 추가되었습니다.</div>
         <div class="publish-actions">
+          <label style="font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+            기록 일자:
+            <input type="date" id="snapshotDateInput" class="input" style="width:auto; padding:5px 8px;" />
+          </label>
           <button type="button" id="publishGithubBtn" class="btn btn-teal">☁️ 사이트에 바로 반영 (GitHub)</button>
-          <button type="button" id="downloadDataJsonBtn" class="btn">💾 data.json으로 저장</button>
+          <button type="button" id="downloadDataJsonBtn" class="btn">💾 data.json 저장</button>
         </div>
       </div>
 
       <div class="tabs-bar">
         <div class="tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="scores" role="tab" aria-selected="true">길드원 컨텐츠 점수</button>
-          <button type="button" class="tab-btn" data-tab="hof" role="tab" aria-selected="false">🏆 명예의 전당 &amp; 진단</button>
-          <button type="button" class="tab-btn" data-tab="formula" role="tab" aria-selected="false">점수 산출 및 수식 설명</button>
+          <button type="button" class="tab-btn active" data-tab="scores">📊 컨텐츠 점수</button>
+          <button type="button" class="tab-btn" data-tab="trend">📈 추이 &amp; 변동 리포트</button>
+          <button type="button" class="tab-btn" data-tab="hof">🏆 명예의 전당 &amp; 한줄평</button>
+          <button type="button" class="tab-btn" data-tab="guides">📚 공략 &amp; 계산기</button>
+          <button type="button" class="tab-btn" data-tab="formula">📐 수식 설명</button>
         </div>
 
-        <div class="season-selector" role="group" aria-label="시즌 가중치 선택">
+        <div class="season-selector" role="group">
           <span class="season-label">시즌 기준</span>
           <button type="button" class="season-btn active" data-season="default">기본 (통합)</button>
           <button type="button" class="season-btn" data-season="boss">보스대전 시즌</button>
@@ -574,7 +449,7 @@
         </div>
       </div>
 
-      <!-- 탭 1: 점수표 -->
+      <!-- 탭 1: 컨텐츠 점수표 -->
       <div id="tab-scores" class="tab-panel active">
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -603,14 +478,12 @@
           <div class="toolbar-left">
             <input type="text" id="searchInput" class="input" placeholder="길드원 닉네임 검색..." />
             <select id="jobFilter" class="select"><option value="ALL">전체 직업</option></select>
-            <label class="toggle-label">
-              <input type="checkbox" id="showPctToggle" checked />
-              동투력·동직업 대비 % 함께 보기
-            </label>
+            <label class="toggle-label"><input type="checkbox" id="showPctToggle" checked />동투력·동직업 %</label>
+            <label class="toggle-label"><input type="checkbox" id="showDeltaToggle" checked />직전 대비 변동</label>
           </div>
           <div class="toolbar-right">
             <button type="button" id="resetSortBtn" class="btn">↺ 전투력순 초기화</button>
-            <button type="button" id="exportCsvBtn" class="btn btn-primary">⬇ CSV 다운로드</button>
+            <button type="button" id="exportCsvBtn" class="btn btn-primary">⬇ CSV</button>
           </div>
         </div>
 
@@ -639,12 +512,37 @@
               <span class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span>50~69점</span>
               <span class="legend-item"><span class="legend-dot" style="background:var(--rose)"></span>50점 미만</span>
             </div>
-            <div>* 표시는 활성 컨텐츠 중 미참여(결측)로 정규화 적용 · 행 클릭 시 상세 보기</div>
+            <div>* 표시는 활성 컨텐츠 중 미참여 정규화 · 행 클릭 시 개인 추이 그래프 및 한줄평 보기</div>
           </div>
         </div>
       </div>
 
-      <!-- 탭 2: 명예의 전당 & 문제점 진단 -->
+      <!-- 탭 2: 추이 & 변동 리포트 (기능 2 & 3) -->
+      <div id="tab-trend" class="tab-panel">
+        <div class="card">
+          <div class="section-heading">
+            <h2>📈 길드 평균 점수 추이 그래프</h2>
+            <span id="trendCountBadge" class="sub-badge">누적 1회</span>
+          </div>
+          <div id="avgDiffGrid" class="avg-diff-grid"></div>
+          <div class="chart-box">
+            <canvas id="guildTrendChart"></canvas>
+          </div>
+          <div id="trendEmptyHint" style="display:none; margin-top:12px; font-size:13px; color:var(--muted); text-align:center;">
+            ※ 누적 데이터가 2회 이상 쌓이면 날짜별 꺾은선 추이와 직전 주차 대비 증감이 본격적으로 표시됩니다.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>🔄 길드원 유입 / 이탈 비교 리포트</h2>
+            <span id="rosterCompareBadge" class="sub-badge">직전 주차 대비</span>
+          </div>
+          <div id="rosterReportBody"></div>
+        </div>
+      </div>
+
+      <!-- 탭 3: 명예의 전당 & 전체 한줄평 (기능 4) -->
       <div id="tab-hof" class="tab-panel">
         <div class="hof-section">
           <div class="section-heading">
@@ -656,62 +554,109 @@
         <div class="hof-section">
           <div class="section-heading">
             <h2>🩺 WORST 3 문제점 진단</h2>
-            <span class="sub-badge">취약 컨텐츠 및 뻥투력(전투력 대비 효율 저하) 점검</span>
+            <span class="sub-badge">취약 컨텐츠 및 뻥투력 점검</span>
           </div>
           <div id="worst3Grid" class="hof-grid"></div>
         </div>
+        <div class="hof-section">
+          <div class="section-heading">
+            <h2>💬 전체 길드원 한줄평 모아보기</h2>
+            <span class="sub-badge">종합 점수 순 · 클릭 시 상세 그래프</span>
+          </div>
+          <div id="allCommentsGrid" class="all-comments-grid"></div>
+        </div>
       </div>
 
-      <!-- 탭 3: 수식 설명 -->
-      <div id="tab-formula" class="tab-panel">
-        <div class="formula-grid">
-          <article class="doc-card">
-            <h2><span class="doc-accent-bar"></span>1. 각 컨텐츠 점수 산출 방식 (동투력·동일직업 기준)</h2>
-            <p>본 페이지의 각 컨텐츠 점수는 <strong>동일 전투력대 · 동일 직업군(<code>sameJob</code>)</strong> 내에서의 상대적 실력을 나타내는 <strong>실력 점수(<code>sameJob.skillPct</code>, 0~100점)</strong>를 사용합니다.</p>
-            <ul class="note-list">
-              <li><strong>동투력·동일직업 백분위 기반:</strong> 같은 전투력 구간의 동일 직업 유저 표본에서 내 기록이 하위 몇 % 위치에 해당하는지(원시 백분위, <code>percentile</code>)를 계산한 뒤, 세부 전투력 차이와 분포를 보정해 <strong>실력 백분위 점수(<code>skillPct</code>)</strong>로 환산합니다.</li>
-              <li><strong>직업 편차 배제:</strong> 동일 직업군 기준을 적용하므로 직업 간 유불리(메타)를 배제하고 순수한 세팅·컨트롤 효율을 비교할 수 있습니다.</li>
-              <li><strong>보조 표기(±%):</strong> 점수 아래 표기되는 <code>+% / -%</code>는 동일 전투력·동일 직업군 평균 기록 대비 증감률(<code>sameJob.pct</code>)입니다.</li>
-              <li><strong>월드보스 제외:</strong> 월드보스는 개인 컨텐츠이므로 길드 컨텐츠 집계에서 제외합니다.</li>
-            </ul>
-          </article>
-          <article class="doc-card">
-            <h2><span class="doc-accent-bar"></span>2. 종합 점수 산출 수식 및 시즌별 가중치 기준</h2>
-            <p>종합 점수는 길드 컨텐츠 실력 점수의 <strong>가중 평균</strong>이며, <strong>소수점 둘째 자리에서 반올림하여 첫째 자리까지</strong> 표기합니다. <strong>토벌전이 가장 중요</strong>하며, <strong>보스대전과 수련장은 상시 컨텐츠가 아니라 돌아가며 열리는 로테이션 컨텐츠</strong>인 점을 고려해 시즌별 가중치를 선택할 수 있습니다.</p>
-            <div class="formula-box tnum">
-              • 기본 (통합): 토벌전×0.40 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0.10 + 수련장×0.10<br />
-              • 보스대전 시즌: 토벌전×0.45 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0.15 + 수련장×0<br />
-              • 수련장 시즌: 토벌전×0.45 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0 + 수련장×0.15
+      <!-- 탭 4: 공략 & 계산기 (기능 5) -->
+      <div id="tab-guides" class="tab-panel">
+        <div class="guide-calc-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="section-heading">
+              <h2>📚 길드 공략 &amp; 공지 게시판</h2>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" id="addGuideBtn" class="btn btn-primary btn-sm" style="display:none;">+ 새 공략 작성</button>
+                <button type="button" id="publishGuidesBtn" class="btn btn-teal btn-sm" style="display:none;">☁️ 공략 서버 반영</button>
+              </div>
             </div>
-            <table class="weight-table">
-              <thead>
-                <tr>
-                  <th style="width:18%;">컨텐츠</th>
-                  <th style="width:14%;">기본 (통합)</th>
-                  <th style="width:15%;">보스대전 시즌</th>
-                  <th style="width:14%;">수련장 시즌</th>
-                  <th>가중치 부여 사유</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>토벌전</strong></td><td class="tnum"><strong>0.40</strong></td><td class="tnum"><strong>0.45</strong></td><td class="tnum"><strong>0.45</strong></td><td>길드 핵심 주력 컨텐츠로서 가장 중요하므로 최고 가중치를 부여합니다.</td></tr>
-                <tr><td><strong>대항전</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td>주요 길드 경쟁 컨텐츠로서 일정 비중을 유지합니다.</td></tr>
-                <tr><td><strong>불꽃늑대</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td>상시 운영되는 주요 보스 기록 컨텐츠로서 대항전과 동일한 비중을 부여합니다.</td></tr>
-                <tr><td><strong>보스대전</strong></td><td class="tnum"><strong>0.10</strong></td><td class="tnum"><strong>0.15</strong></td><td class="tnum">0</td><td>수련장과 번갈아 열리는 로테이션 컨텐츠로, 해당 시즌 선택 시 0.15를 반영합니다.</td></tr>
-                <tr><td><strong>수련장</strong></td><td class="tnum"><strong>0.10</strong></td><td class="tnum">0</td><td class="tnum"><strong>0.15</strong></td><td>보스대전과 번갈아 열리는 로테이션 컨텐츠로, 해당 시즌 선택 시 0.15를 반영합니다.</td></tr>
-              </tbody>
-            </table>
-            <ul class="note-list" style="margin-top:14px;">
-              <li><strong>미참여(결측) 컨텐츠 처리:</strong> 활성 컨텐츠 중 기록이 없는 경우(<code>null</code>), 기록이 존재하는 활성 컨텐츠의 가중치 합으로 나누어 정규화합니다.</li>
-              <li><strong>반올림 규칙:</strong> <code>Math.round(점수 × 10) / 10</code> 방식으로 소수점 둘째 자리에서 반올림합니다.</li>
-            </ul>
-          </article>
+            <div id="guidesList" class="guide-list"></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="section-heading">
+              <h2>🧮 길드 종합점수 시뮬레이터</h2>
+              <span id="calcSeasonBadge" class="sub-badge">기본 (통합)</span>
+            </div>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+              내 캐릭터를 불러온 뒤 특정 컨텐츠 점수를 올렸을 때 예상 종합 점수와 길드 내 예상 순위를 바로 계산해 볼 수 있습니다.
+            </p>
+            <div style="margin-bottom:10px;">
+              <select id="calcMemberSelect" class="select" style="width:100%;">
+                <option value="">-- 내 캐릭터 불러오기 (직접 입력 가능) --</option>
+              </select>
+            </div>
+            <div class="calc-inputs">
+              <div class="calc-field"><label>토벌전 점수 (0~100)</label><input type="number" id="calc_guild_boss_user" class="input tnum" min="0" max="100" value="80" /></div>
+              <div class="calc-field"><label>대항전 점수 (0~100)</label><input type="number" id="calc_guild_league_user" class="input tnum" min="0" max="100" value="80" /></div>
+              <div class="calc-field"><label>불꽃늑대 점수 (0~100)</label><input type="number" id="calc_inferno_wolf" class="input tnum" min="0" max="100" value="80" /></div>
+              <div class="calc-field"><label>보스대전 점수 (0~100)</label><input type="number" id="calc_guild_versus_user" class="input tnum" min="0" max="100" value="80" /></div>
+              <div class="calc-field"><label>수련장 점수 (0~100)</label><input type="number" id="calc_guild_training_user" class="input tnum" min="0" max="100" value="80" /></div>
+            </div>
+            <div class="calc-result">
+              <div>
+                <div style="font-size:12px; font-weight:700; color:var(--muted);">예상 종합 점수</div>
+                <div id="calcResultScore" class="tnum" style="font-size:26px; font-weight:900; color:var(--teal);">80.0점</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px; font-weight:700; color:var(--muted);">현재 길드 내 예상 순위</div>
+                <div id="calcResultRank" class="tnum" style="font-size:20px; font-weight:900;">-</div>
+                <div id="calcResultDiff" class="tnum" style="font-size:12px; color:var(--muted);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 5: 수식 설명 -->
+      <div id="tab-formula" class="tab-panel">
+        <div class="card">
+          <h2 style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:9px; margin-bottom:14px;">
+            <span class="doc-accent-bar"></span>1. 각 컨텐츠 점수 산출 방식 (동투력·동일직업 기준)
+          </h2>
+          <p style="font-size:14.5px; margin-bottom:12px;">본 페이지의 각 컨텐츠 점수는 <strong>동일 전투력대 · 동일 직업군(<code>sameJob</code>)</strong> 내에서의 상대적 실력을 나타내는 <strong>실력 점수(<code>sameJob.skillPct</code>, 0~100점)</strong>를 사용합니다.</p>
+          <ul class="note-list">
+            <li><strong>동투력·동일직업 백분위 기반:</strong> 같은 전투력 구간의 동일 직업 유저 표본에서 내 기록의 백분위(<code>percentile</code>)를 산출하고 세부 전투력 차이를 보정해 <strong>실력 백분위 점수(<code>skillPct</code>)</strong>로 환산합니다.</li>
+            <li><strong>직업 편차 배제:</strong> 동일 직업군 기준이므로 직업 유불리를 배제하고 순수한 세팅·컨트롤 효율을 비교할 수 있습니다.</li>
+            <li><strong>월드보스 제외:</strong> 월드보스는 개인 컨텐츠이므로 길드 컨텐츠 집계에서 제외합니다.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2 style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:9px; margin-bottom:14px;">
+            <span class="doc-accent-bar"></span>2. 종합 점수 산출 수식 및 시즌별 가중치 기준
+          </h2>
+          <p style="font-size:14.5px; margin-bottom:12px;"><strong>토벌전이 가장 중요</strong>하며, <strong>보스대전과 수련장은 상시 컨텐츠가 아니라 돌아가며 열리는 로테이션 컨텐츠</strong>인 점을 고려해 시즌별 가중치를 제공합니다. 소수점 둘째 자리에서 반올림하여 첫째 자리까지 표기합니다.</p>
+          <div class="formula-box tnum">
+            • 기본 (통합): 토벌전×0.40 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0.10 + 수련장×0.10<br />
+            • 보스대전 시즌: 토벌전×0.45 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0.15 + 수련장×0<br />
+            • 수련장 시즌: 토벌전×0.45 + 대항전×0.20 + 불꽃늑대×0.20 + 보스대전×0 + 수련장×0.15
+          </div>
+          <table class="weight-table">
+            <thead>
+              <tr><th>컨텐츠</th><th>기본 (통합)</th><th>보스대전 시즌</th><th>수련장 시즌</th><th>가중치 부여 사유</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>토벌전</strong></td><td class="tnum"><strong>0.40</strong></td><td class="tnum"><strong>0.45</strong></td><td class="tnum"><strong>0.45</strong></td><td>길드 핵심 주력 컨텐츠로서 가장 중요하므로 최고 가중치 부여</td></tr>
+              <tr><td><strong>대항전</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td>주요 길드 경쟁 컨텐츠</td></tr>
+              <tr><td><strong>불꽃늑대</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td class="tnum"><strong>0.20</strong></td><td>상시 운영되는 주요 보스 기록 컨텐츠</td></tr>
+              <tr><td><strong>보스대전</strong></td><td class="tnum"><strong>0.10</strong></td><td class="tnum"><strong>0.15</strong></td><td class="tnum">0</td><td>수련장과 로테이션으로 열리는 컨텐츠</td></tr>
+              <tr><td><strong>수련장</strong></td><td class="tnum"><strong>0.10</strong></td><td class="tnum">0</td><td class="tnum"><strong>0.15</strong></td><td>보스대전과 로테이션으로 열리는 컨텐츠</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 길드원 상세 모달 -->
+  <!-- 길드원 상세 모달 (한줄평 + 개인 추이 그래프 포함) -->
   <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
@@ -721,27 +666,56 @@
         </div>
         <button type="button" id="closeModalBtn" class="btn btn-icon">✕</button>
       </div>
+      <div id="modalCommentBox" class="hof-comment" style="margin-bottom:16px;"></div>
       <div id="modalBars" class="modal-bars"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid var(--border); font-size:13px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-size:13px; margin-bottom:16px;">
         <span id="modalCompositeLabel" style="color:var(--muted); font-weight:700;">가중 종합 점수</span>
         <span id="modalComposite" class="composite-pill tnum">-</span>
+      </div>
+      <div>
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">📈 개인 점수 누적 추이</div>
+        <div style="position:relative; height:190px; width:100%;">
+          <canvas id="memberTrendChart"></canvas>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 관리자용 GitHub 토큰 입력 모달 -->
+  <!-- 공략 작성/수정 모달 (관리자 전용) -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="guideModalTitle" class="modal-title">새 공략 작성</div>
+          <div class="modal-sub">작성 후 '공략 서버 반영' 버튼을 눌러야 길드원들에게 공개됩니다.</div>
+        </div>
+        <button type="button" id="closeGuideModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        <input type="text" id="guideCatInput" class="input" style="width:100%;" placeholder="분류 (예: 토벌전, 대항전, 세팅팁, 공지)" />
+        <input type="text" id="guideTitleInput" class="input" style="width:100%;" placeholder="공략 제목" />
+        <textarea id="guideBodyInput" class="textarea" placeholder="공략 내용을 자유롭게 작성하세요."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="cancelGuideBtn" class="btn">취소</button>
+        <button type="button" id="saveGuideBtn" class="btn btn-primary">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub 반영 모달 -->
   <div id="githubModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <div class="modal-title">GitHub 자동 반영 설정</div>
+          <div id="ghModalTitle" class="modal-title">GitHub 자동 반영 설정</div>
           <div class="modal-sub">입력한 토큰은 내 브라우저에만 저장되며 외부로 노출되지 않습니다.</div>
         </div>
         <button type="button" id="closeGhModalBtn" class="btn btn-icon">✕</button>
       </div>
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
-        <input type="text" id="ghOwnerInput" class="input" style="width:100%;" placeholder="GitHub 아이디 (예: patenthy)" />
-        <input type="text" id="ghRepoInput" class="input" style="width:100%;" placeholder="저장소 이름 (예: baekon-guild)" />
+        <input type="text" id="ghOwnerInput" class="input" style="width:100%;" placeholder="GitHub 조직/아이디 (예: baekon-guild)" />
+        <input type="text" id="ghRepoInput" class="input" style="width:100%;" placeholder="저장소 이름 (예: baekon-guild.github.io)" />
         <input type="password" id="ghTokenInput" class="input" style="width:100%;" placeholder="GitHub Personal Access Token (github_pat_...)" />
       </div>
       <div id="ghStatusMsg" style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:12px;"></div>
@@ -755,47 +729,49 @@
   <script>
     (() => {
       // ==========================================================
-      // ★ 사이트 설정 (업로드 전 아래 값만 본인 길드에 맞게 수정) ★
+      // ★ 사이트 설정 (업로드 전 인증번호만 본인 설정에 맞게 수정) ★
       // ==========================================================
       const SITE_CONFIG = {
-        GUILD_NAME: '백온',         // 길드명 표시
-        DATA_URL: './data.json',   // 같은 폴더에 올려둘 데이터 파일명
-        MEMBER_PIN: '1217',        // 길드원들에게 공유할 열람 전용 인증번호
-        ADMIN_PIN: '0628',         // 나(관리자) 전용 인증번호 (JSON 업로드/반영 가능)
-        GITHUB_OWNER: '',          // (선택) 본인 GitHub 아이디
-        GITHUB_REPO: '',           // (선택) GitHub 저장소 이름
-        GITHUB_BRANCH: 'main'      // 기본 브랜치명
+        GUILD_NAME: '백온',
+        DATA_URL: './data.json',
+        GUIDES_URL: './guides.json',
+        MEMBER_PIN: '1217',                  // 길드원 열람용 인증번호
+        ADMIN_PIN: '0628',                   // 관리자 전용 인증번호
+        GITHUB_OWNER: 'baekon-guild',
+        GITHUB_REPO: 'baekon-guild.github.io',
+        GITHUB_BRANCH: 'main',
+        MAX_SNAPSHOTS: 16                    // 최대 보관 주차 (16주)
       };
       // ==========================================================
 
       const SEASONS = {
-        default: {
-          label: '기본 (통합)',
-          weights: { guild_boss_user: 0.4, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0.1, guild_training_user: 0.1 }
-        },
-        boss: {
-          label: '보스대전 시즌',
-          weights: { guild_boss_user: 0.45, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0.15, guild_training_user: 0 }
-        },
-        training: {
-          label: '수련장 시즌',
-          weights: { guild_boss_user: 0.45, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0, guild_training_user: 0.15 }
-        }
+        default: { label: '기본 (통합)', weights: { guild_boss_user: 0.4, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0.1, guild_training_user: 0.1 } },
+        boss: { label: '보스대전 시즌', weights: { guild_boss_user: 0.45, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0.15, guild_training_user: 0 } },
+        training: { label: '수련장 시즌', weights: { guild_boss_user: 0.45, guild_league_user: 0.2, inferno_wolf: 0.2, guild_versus_user: 0, guild_training_user: 0.15 } }
       };
 
       const CONTENT_LIST = [
-        { key: 'guild_boss_user', label: '토벌전' },
-        { key: 'guild_league_user', label: '대항전' },
-        { key: 'inferno_wolf', label: '불꽃늑대' },
-        { key: 'guild_versus_user', label: '보스대전' },
-        { key: 'guild_training_user', label: '수련장' }
+        { key: 'guild_boss_user', label: '토벌전', color: '#c97a2b' },
+        { key: 'guild_league_user', label: '대항전', color: '#2563eb' },
+        { key: 'inferno_wolf', label: '불꽃늑대', color: '#dc2626' },
+        { key: 'guild_versus_user', label: '보스대전', color: '#7c3aed' },
+        { key: 'guild_training_user', label: '수련장', color: '#0d9488' }
       ];
 
       let userRole = null;
-      let rawMembers = [];
-      let pendingRawJsonText = null;
+      let historySnapshots = []; // [{ date: 'YYYY-MM-DD', updatedAt: ISO, members: {...} }]
+      let selectedSnapIdx = -1;
       let currentSeason = 'default';
       let sortState = { key: 'battlePower', dir: 'desc' };
+
+      let pendingUploadMembersObj = null;
+      let pendingPublishTarget = 'data'; // 'data' | 'guides'
+      let guidesList = [];
+      let guidesDirty = false;
+      let editingGuideId = null;
+
+      let guildChartInstance = null;
+      let memberChartInstance = null;
 
       // DOM
       const fileInput = document.getElementById('fileInput');
@@ -815,29 +791,28 @@
       const logoutBtn = document.getElementById('logoutBtn');
       const themeBtn = document.getElementById('themeBtn');
       const dataUpdatedText = document.getElementById('dataUpdatedText');
+      const snapshotSelect = document.getElementById('snapshotSelect');
       const publishBanner = document.getElementById('publishBanner');
       const publishMsg = document.getElementById('publishMsg');
+      const snapshotDateInput = document.getElementById('snapshotDateInput');
       const publishGithubBtn = document.getElementById('publishGithubBtn');
       const downloadDataJsonBtn = document.getElementById('downloadDataJsonBtn');
 
       const searchInput = document.getElementById('searchInput');
       const jobFilter = document.getElementById('jobFilter');
       const showPctToggle = document.getElementById('showPctToggle');
+      const showDeltaToggle = document.getElementById('showDeltaToggle');
       const resetSortBtn = document.getElementById('resetSortBtn');
       const exportCsvBtn = document.getElementById('exportCsvBtn');
       const scoreTable = document.getElementById('scoreTable');
       const scoreTbody = document.getElementById('scoreTbody');
+
       const detailModal = document.getElementById('detailModal');
-      const closeModalBtn = document.getElementById('closeModalBtn');
-
+      const guideModal = document.getElementById('guideModal');
       const githubModal = document.getElementById('githubModal');
-      const ghOwnerInput = document.getElementById('ghOwnerInput');
-      const ghRepoInput = document.getElementById('ghRepoInput');
-      const ghTokenInput = document.getElementById('ghTokenInput');
-      const ghStatusMsg = document.getElementById('ghStatusMsg');
-      const confirmGhPublishBtn = document.getElementById('confirmGhPublishBtn');
+      const addGuideBtn = document.getElementById('addGuideBtn');
+      const publishGuidesBtn = document.getElementById('publishGuidesBtn');
 
-      // Init Guild Name
       guildPill.textContent = `${SITE_CONFIG.GUILD_NAME} 길드`;
       document.getElementById('authTitle').textContent = `${SITE_CONFIG.GUILD_NAME} 길드 전용 인증`;
       document.title = `${SITE_CONFIG.GUILD_NAME} 길드 · 컨텐츠 점수`;
@@ -859,6 +834,7 @@
           localStorage.setItem('mkk_guild_theme', 'dark');
           themeBtn.textContent = '☀️';
         }
+        if (historySnapshots.length > 0) renderTrendTab();
       });
 
       // Utilities
@@ -882,32 +858,23 @@
         let rem = bpBigInt;
         for (const u of units) {
           if (rem >= u.div) {
-            const q = rem / u.div;
+            parts.push(`${(rem / u.div).toLocaleString('ko-KR')}${u.label}`);
             rem = rem % u.div;
-            parts.push(`${q.toLocaleString('ko-KR')}${u.label}`);
             if (parts.length === 2) break;
           }
         }
         return parts.length > 0 ? parts.join(' ') : bpBigInt.toLocaleString('ko-KR');
       }
-      function formatKoreanDateTime(dateInput) {
-        if (!dateInput) return null;
-        const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
-        if (Number.isNaN(d.getTime())) return null;
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        const hh = String(d.getHours()).padStart(2, '0');
-        const mm = String(d.getMinutes()).padStart(2, '0');
-        return `${y}.${m}.${day} ${hh}:${mm}`;
+      function toLocalDateStr(d) {
+        const dt = d instanceof Date ? d : new Date(d || Date.now());
+        if (Number.isNaN(dt.getTime())) return new Date().toISOString().slice(0, 10);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
-      function setDataUpdatedDisplay(dateInput, suffix = '') {
-        const formatted = formatKoreanDateTime(dateInput);
-        if (formatted) {
-          dataUpdatedText.textContent = `데이터 기준: ${formatted}${suffix ? ' ' + suffix : ''}`;
-        } else {
-          dataUpdatedText.textContent = '데이터 기준: 업데이트 일자 확인 불가';
-        }
+      function formatKoreanDateTime(d) {
+        if (!d) return null;
+        const dt = d instanceof Date ? d : new Date(d);
+        if (Number.isNaN(dt.getTime())) return null;
+        return `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, '0')}.${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
       }
       function getTierClass(score) {
         if (score === null || score === undefined || Number.isNaN(score)) return 'tier-none';
@@ -922,10 +889,16 @@
         const cls = pct > 0 ? 'pct-pos' : pct < 0 ? 'pct-neg' : '';
         return `<span class="pct-sub tnum ${cls}">${sign}${pct}%</span>`;
       }
+      function formatDeltaHtml(diff, decimals = 0) {
+        if (diff === null || diff === undefined || Number.isNaN(diff)) return '';
+        const rounded = decimals > 0 ? Math.round(diff * 10) / 10 : Math.round(diff);
+        if (rounded > 0) return `<span class="delta-wrap delta-up tnum">▲+${decimals > 0 ? rounded.toFixed(1) : rounded}</span>`;
+        if (rounded < 0) return `<span class="delta-wrap delta-down tnum">▼${decimals > 0 ? rounded.toFixed(1) : rounded}</span>`;
+        return `<span class="delta-wrap delta-flat tnum">-</span>`;
+      }
       function showError(msg) { errorBanner.textContent = msg; errorBanner.classList.add('visible'); }
       function clearError() { errorBanner.textContent = ''; errorBanner.classList.remove('visible'); }
       function getCurrentWeights() { return SEASONS[currentSeason].weights; }
-
       function utf8ToBase64(str) {
         const bytes = new TextEncoder().encode(str);
         let binary = '';
@@ -933,29 +906,155 @@
         return btoa(binary);
       }
 
-      // Auth Logic
+      // Compute metrics for any snapshot object
+      function computeSnapshot(snapObj, weights) {
+        const members = [];
+        const map = {};
+        const entries = Object.entries(snapObj.members || {});
+
+        for (const [nick, info] of entries) {
+          if (!info || typeof info !== 'object') continue;
+          const contents = info.contents || info;
+          const bpBigInt = parseBigIntSafe(info.battlePower);
+          const level = typeof info.level === 'number' ? info.level : (info.level ? Number(info.level) : null);
+          const job = info.job || '직업미상';
+          const scores = {}, pcts = {};
+          let weightedSum = 0, activeWeight = 0, missingCount = 0;
+
+          for (const c of CONTENT_LIST) {
+            const item = contents[c.key];
+            const sp = item && typeof item.sameJob_skillPct === 'number' ? item.sameJob_skillPct : null;
+            const pc = item && typeof item.sameJob_pct === 'number' ? item.sameJob_pct : null;
+            scores[c.key] = sp;
+            pcts[c.key] = pc;
+            const w = weights[c.key] || 0;
+            if (w > 0) {
+              if (sp !== null) { weightedSum += sp * w; activeWeight += w; }
+              else { missingCount++; }
+            }
+          }
+
+          const composite = activeWeight > 0 ? Math.round((weightedSum / activeWeight) * 10) / 10 : null;
+          const m = {
+            name: nick, level, job,
+            battlePower: bpBigInt, battlePowerFormatted: formatKoreanPower(bpBigInt),
+            composite, hasMissing: missingCount > 0, scores, pcts
+          };
+          members.push(m);
+          map[nick] = m;
+        }
+
+        // Guild averages
+        let sumComp = 0, cntComp = 0;
+        const sumC = {}, cntC = {};
+        CONTENT_LIST.forEach(c => { sumC[c.key] = 0; cntC[c.key] = 0; });
+        for (const m of members) {
+          if (m.composite !== null) { sumComp += m.composite; cntComp++; }
+          for (const c of CONTENT_LIST) {
+            if (m.scores[c.key] !== null) { sumC[c.key] += m.scores[c.key]; cntC[c.key]++; }
+          }
+        }
+        const avgComposite = cntComp > 0 ? Math.round((sumComp / cntComp) * 10) / 10 : null;
+        const avgContents = {};
+        CONTENT_LIST.forEach(c => {
+          avgContents[c.key] = cntC[c.key] > 0 ? Math.round((sumC[c.key] / cntC[c.key]) * 10) / 10 : null;
+        });
+
+        return { date: snapObj.date, updatedAt: snapObj.updatedAt, members, map, avgComposite, avgContents };
+      }
+
+      // Unified Member One-line Comment Generator (Feature 4)
+      function evaluateMember(m, weights) {
+        const activeAll = CONTENT_LIST.filter(c => weights[c.key] > 0);
+        const missing = activeAll.filter(c => m.scores[c.key] === null);
+        const active = activeAll.filter(c => m.scores[c.key] !== null).map(c => ({ ...c, score: m.scores[c.key], pct: m.pcts[c.key] }));
+
+        if (active.length === 0) {
+          return { tag: '미집계', tagCls: 'tier-none', text: '활성 컨텐츠 참여 기록이 없습니다.' };
+        }
+
+        const sortedDesc = [...active].sort((a, b) => b.score - a.score || (b.pct ?? 0) - (a.pct ?? 0));
+        const sortedAsc = [...active].sort((a, b) => a.score - b.score);
+        const best = sortedDesc[0];
+        const worst = sortedAsc[0];
+        const lowItems = sortedAsc.filter(x => x.score < 50);
+        const veryLowItems = sortedAsc.filter(x => x.score < 35);
+        const missingNote = missing.length > 0 ? ` (${missing.map(x => x.label).join(', ')} 미참여)` : '';
+
+        if (active.every(x => x.score >= 95)) {
+          return {
+            tag: '육각형 에이스', tagCls: 'tier-s',
+            text: `전 컨텐츠 95점 이상의 완벽한 육각형 에이스! 특히 <strong>${best.label} ${best.score}점${best.pct > 0 ? `(+${best.pct}%)` : ''}</strong>에서 최정상급 효율을 보여줍니다.`
+          };
+        }
+        if (active.every(x => x.score >= 90)) {
+          return {
+            tag: '올라운더', tagCls: 'tier-s',
+            text: `모든 활성 컨텐츠가 90점 이상인 빈틈없는 올라운더입니다. <strong>${best.label}(${best.score}점)</strong> 기록이 특히 돋보입니다.`
+          };
+        }
+        if (m.composite !== null && m.composite >= 85 && worst.score < 60) {
+          return {
+            tag: '고점 스페셜리스트', tagCls: 'tier-s',
+            text: `<strong>${best.label}(${best.score}점)</strong> 등 주력 컨텐츠 효율이 매우 뛰어납니다. 상대적으로 약한 <strong>${worst.label}(${worst.score}점)</strong>만 보완하면 최상위권입니다.${missingNote}`
+          };
+        }
+        if (m.composite !== null && m.composite >= 85) {
+          return {
+            tag: '상위권 핵심', tagCls: 'tier-s',
+            text: `<strong>${best.label}(${best.score}점)</strong>을 중심으로 동투력·동일직업 대비 뛰어난 실력 효율을 발휘하는 길드 핵심 전력입니다.${missingNote}`
+          };
+        }
+        if (m.composite !== null && (m.composite < 50 || lowItems.length >= Math.ceil(active.length * 0.6))) {
+          const worstNames = sortedAsc.slice(0, 2).map(x => `${x.label}(${x.score}점)`).join(', ');
+          return {
+            tag: '뻥투 의심', tagCls: 'tier-c',
+            text: `<strong>과한 '뻥투(뻥투력)' 의심!</strong> 전투력(${m.battlePowerFormatted}) 대비 동일 직업군 실력 점수가 전반적으로 크게 낮습니다. 특히 <strong>${worstNames}</strong> 세팅·컨트롤 전반 점검이 필요합니다.${missingNote}`
+          };
+        }
+        if (veryLowItems.length > 0) {
+          const targetTxt = veryLowItems.slice(0, 2).map(x => `<strong>${x.label}(${x.score}점)</strong>`).join(', ');
+          return {
+            tag: '특정 약점 보완', tagCls: 'tier-b',
+            text: `<strong>${best.label}(${best.score}점)</strong>은 준수하지만 ${targetTxt} 점수가 유독 낮아 종합 점수를 깎아먹고 있습니다. 해당 프리셋 보완만으로 순위 급상승이 가능합니다.${missingNote}`
+          };
+        }
+        if (m.composite !== null && m.composite >= 70) {
+          return {
+            tag: '안정적 밸런스', tagCls: 'tier-a',
+            text: `전반적으로 안정적인 실력 효율을 유지 중입니다. <strong>${best.label}(${best.score}점)</strong>이 강점이며, <strong>${worst.label}(${worst.score}점)</strong>을 끌어올리면 80~90점대 도약이 가능합니다.${missingNote}`
+          };
+        }
+        return {
+          tag: '경미한 뻥투 경향', tagCls: 'tier-b',
+          text: `전반적인 실력 효율이 동투력 평균권에 머물러 있어 <strong>경미한 뻥투력 경향</strong>이 보입니다. 우선 <strong>${worst.label}(${worst.score}점)</strong>부터 세팅 점검을 권장합니다.${missingNote}`
+        };
+      }
+
+      // Auth
       async function applyAuth(role) {
         userRole = role;
         sessionStorage.setItem('mkk_guild_role', role);
-
         authView.style.display = 'none';
         logoutBtn.style.display = 'inline-flex';
         roleBadge.className = `role-badge ${role}`;
         roleBadge.textContent = role === 'admin' ? '관리자' : '길드원';
         adminUploadBtn.style.display = role === 'admin' ? 'inline-flex' : 'none';
-
-        await loadServerData();
+        addGuideBtn.style.display = role === 'admin' ? 'inline-flex' : 'none';
+        await Promise.all([loadServerData(), loadServerGuides()]);
       }
 
       function logout() {
         userRole = null;
-        pendingRawJsonText = null;
+        pendingUploadMembersObj = null;
         sessionStorage.removeItem('mkk_guild_role');
         authView.style.display = 'flex';
         appView.classList.remove('visible');
         uploadView.classList.remove('visible');
         publishBanner.classList.remove('visible');
         adminUploadBtn.style.display = 'none';
+        addGuideBtn.style.display = 'none';
+        publishGuidesBtn.style.display = 'none';
         logoutBtn.style.display = 'none';
         roleBadge.className = 'role-badge';
         pinInput.value = '';
@@ -966,30 +1065,36 @@
       authForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const entered = pinInput.value.trim();
-        if (entered === SITE_CONFIG.ADMIN_PIN) {
-          authError.textContent = '';
-          applyAuth('admin');
-        } else if (entered === SITE_CONFIG.MEMBER_PIN) {
-          authError.textContent = '';
-          applyAuth('member');
-        } else {
-          authError.textContent = '인증번호가 올바르지 않습니다.';
-          pinInput.select();
-        }
+        if (entered === SITE_CONFIG.ADMIN_PIN) { authError.textContent = ''; applyAuth('admin'); }
+        else if (entered === SITE_CONFIG.MEMBER_PIN) { authError.textContent = ''; applyAuth('member'); }
+        else { authError.textContent = '인증번호가 올바르지 않습니다.'; pinInput.select(); }
       });
-
       logoutBtn.addEventListener('click', logout);
 
-      // Load Server data.json
+      // Load Server data.json (supports v1 legacy and v2 cumulative)
       async function loadServerData() {
         clearError();
         try {
           const res = await fetch(`${SITE_CONFIG.DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const lastModifiedHeader = res.headers.get('last-modified');
-          const data = await res.json();
-          parseGuildJson(data, false);
-          setDataUpdatedDisplay(lastModifiedHeader);
+          const lastMod = res.headers.get('last-modified');
+          const json = await res.json();
+
+          if (json && json.version === 2 && Array.isArray(json.snapshots) && json.snapshots.length > 0) {
+            historySnapshots = json.snapshots.sort((a, b) => a.date.localeCompare(b.date));
+          } else if (json && typeof json === 'object' && !Array.isArray(json) && Object.keys(json).length > 0) {
+            const dt = lastMod ? new Date(lastMod) : new Date();
+            historySnapshots = [{ date: toLocalDateStr(dt), updatedAt: dt.toISOString(), members: json }];
+          } else {
+            throw new Error('데이터가 비어 있습니다.');
+          }
+
+          selectedSnapIdx = historySnapshots.length - 1;
+          uploadView.classList.remove('visible');
+          appView.classList.add('visible');
+          populateSnapshotSelect();
+          populateJobAndCalcFilters();
+          renderAll();
         } catch (err) {
           if (userRole === 'admin') {
             appView.classList.remove('visible');
@@ -1000,83 +1105,80 @@
         }
       }
 
-      function recalcComposites() {
-        const weights = getCurrentWeights();
-        for (const m of rawMembers) {
-          let weightedSum = 0, activeWeight = 0, missingCount = 0;
-          for (const c of CONTENT_LIST) {
-            const w = weights[c.key] || 0;
-            if (w <= 0) continue;
-            const sp = m.scores[c.key];
-            if (sp !== null) { weightedSum += sp * w; activeWeight += w; }
-            else { missingCount++; }
-          }
-          m.composite = activeWeight > 0 ? Math.round((weightedSum / activeWeight) * 10) / 10 : null;
-          m.hasMissing = missingCount > 0;
+      // Load Server guides.json
+      async function loadServerGuides() {
+        try {
+          const res = await fetch(`${SITE_CONFIG.GUIDES_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error('no guides');
+          const data = await res.json();
+          guidesList = Array.isArray(data) ? data : [];
+        } catch {
+          guidesList = [
+            {
+              id: 'sample-1',
+              category: '공지',
+              title: '길드 공략 게시판 안내',
+              body: '관리자로 로그인하면 이 게시판에 토벌전·대항전·세팅 공략을 직접 작성하고 수정할 수 있습니다.\n우측의 시뮬레이터에서 내 캐릭터를 불러와 목표 점수도 계산해 보세요!',
+              updatedAt: toLocalDateStr(new Date())
+            }
+          ];
         }
+        guidesDirty = false;
+        publishGuidesBtn.style.display = 'none';
+        renderGuidesList();
       }
 
-      function parseGuildJson(jsonObj, isLocalPreview) {
-        if (!jsonObj || typeof jsonObj !== 'object' || Array.isArray(jsonObj)) {
-          throw new Error('올바른 길드원 JSON 객체 형식이 아닙니다.');
-        }
-        const entries = Object.entries(jsonObj);
-        if (entries.length === 0) throw new Error('JSON 파일이 비어 있습니다.');
-
-        const parsed = [];
-        for (const [nick, info] of entries) {
-          if (!info || typeof info !== 'object') continue;
-          const contents = info.contents || info;
-          const bpBigInt = parseBigIntSafe(info.battlePower);
-          const level = typeof info.level === 'number' ? info.level : (info.level ? Number(info.level) : null);
-          const job = info.job || '직업미상';
-          const scores = {}, pcts = {};
-          for (const c of CONTENT_LIST) {
-            const item = contents[c.key];
-            scores[c.key] = item && typeof item.sameJob_skillPct === 'number' ? item.sameJob_skillPct : null;
-            pcts[c.key] = item && typeof item.sameJob_pct === 'number' ? item.sameJob_pct : null;
-          }
-          parsed.push({
-            name: nick, level, job,
-            battlePower: bpBigInt, battlePowerFormatted: formatKoreanPower(bpBigInt),
-            composite: null, hasMissing: false, scores, pcts
-          });
-        }
-        if (parsed.length === 0) throw new Error('유효한 길드원 데이터가 없습니다.');
-
-        rawMembers = parsed;
-        recalcComposites();
-
-        const jobs = Array.from(new Set(rawMembers.map(m => m.job))).sort((a, b) => a.localeCompare(b, 'ko'));
-        jobFilter.innerHTML = '<option value="ALL">전체 직업</option>' +
-          jobs.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
-
-        searchInput.value = '';
-        jobFilter.value = 'ALL';
-        sortState = { key: 'battlePower', dir: 'desc' };
-
-        uploadView.classList.remove('visible');
-        appView.classList.add('visible');
-        if (isLocalPreview && userRole === 'admin') {
-          publishMsg.textContent = `새 JSON 파일(${parsed.length}명)이 로드되었습니다. '사이트에 바로 반영'을 눌러 길드원들에게 배포하세요.`;
-          publishBanner.classList.add('visible');
-        } else {
-          publishBanner.classList.remove('visible');
-        }
-        clearError();
-        renderAll();
+      function populateSnapshotSelect() {
+        snapshotSelect.innerHTML = historySnapshots
+          .map((s, idx) => `<option value="${idx}">${s.date}${idx === historySnapshots.length - 1 ? ' (최신)' : ''}</option>`)
+          .reverse()
+          .join('');
+        snapshotSelect.value = String(selectedSnapIdx);
       }
 
+      function populateJobAndCalcFilters() {
+        const snap = historySnapshots[selectedSnapIdx];
+        if (!snap) return;
+        const curr = computeSnapshot(snap, getCurrentWeights());
+        const jobs = Array.from(new Set(curr.members.map(m => m.job))).sort((a, b) => a.localeCompare(b, 'ko'));
+        const prevJob = jobFilter.value;
+        jobFilter.innerHTML = '<option value="ALL">전체 직업</option>' + jobs.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
+        if (jobs.includes(prevJob)) jobFilter.value = prevJob;
+
+        const calcSel = document.getElementById('calcMemberSelect');
+        const sortedNames = [...curr.members].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+        calcSel.innerHTML = '<option value="">-- 내 캐릭터 불러오기 (직접 입력 가능) --</option>' +
+          sortedNames.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.job)})</option>`).join('');
+      }
+
+      // Admin file upload (adds/updates snapshot)
       function handleAdminFile(file) {
         if (userRole !== 'admin' || !file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
           try {
-            const text = e.target.result;
-            const parsed = JSON.parse(text);
-            pendingRawJsonText = JSON.stringify(parsed, null, 2);
-            parseGuildJson(parsed, true);
-            setDataUpdatedDisplay(file.lastModified ? new Date(file.lastModified) : new Date(), '(미리보기)');
+            const parsed = JSON.parse(e.target.result);
+            if (parsed && parsed.version === 2 && Array.isArray(parsed.snapshots)) {
+              historySnapshots = parsed.snapshots.sort((a, b) => a.date.localeCompare(b.date));
+              pendingUploadMembersObj = null;
+              selectedSnapIdx = historySnapshots.length - 1;
+              snapshotDateInput.value = historySnapshots[selectedSnapIdx].date;
+            } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+              pendingUploadMembersObj = parsed;
+              const dateStr = toLocalDateStr(file.lastModified ? new Date(file.lastModified) : new Date());
+              snapshotDateInput.value = dateStr;
+              upsertSnapshot(dateStr, parsed, new Date().toISOString());
+            } else {
+              throw new Error('올바른 길드원 JSON 형식이 아닙니다.');
+            }
+
+            uploadView.classList.remove('visible');
+            appView.classList.add('visible');
+            publishMsg.textContent = `새 데이터(${Object.keys(historySnapshots[selectedSnapIdx].members).length}명)가 누적 미리보기에 반영되었습니다. (총 ${historySnapshots.length}회 누적)`;
+            publishBanner.classList.add('visible');
+            populateSnapshotSelect();
+            populateJobAndCalcFilters();
+            renderAll();
           } catch (err) {
             showError('JSON 파싱 오류: ' + err.message);
           }
@@ -1084,10 +1186,36 @@
         reader.readAsText(file, 'utf-8');
       }
 
-      // GitHub Direct Publish (Admin)
-      async function publishToGitHub(owner, repo, token) {
+      function upsertSnapshot(dateStr, membersObj, updatedAtIso) {
+        const existingIdx = historySnapshots.findIndex(s => s.date === dateStr);
+        if (existingIdx >= 0) {
+          historySnapshots[existingIdx] = { date: dateStr, updatedAt: updatedAtIso, members: membersObj };
+        } else {
+          historySnapshots.push({ date: dateStr, updatedAt: updatedAtIso, members: membersObj });
+        }
+        historySnapshots.sort((a, b) => a.date.localeCompare(b.date));
+        if (historySnapshots.length > SITE_CONFIG.MAX_SNAPSHOTS) {
+          historySnapshots = historySnapshots.slice(-SITE_CONFIG.MAX_SNAPSHOTS);
+        }
+        selectedSnapIdx = historySnapshots.findIndex(s => s.date === dateStr);
+      }
+
+      snapshotDateInput.addEventListener('change', () => {
+        if (!pendingUploadMembersObj || !snapshotDateInput.value) return;
+        // Remove previous temporary date entry if it was just added, then re-insert with new date
+        const oldSnap = historySnapshots[selectedSnapIdx];
+        if (oldSnap && oldSnap.members === pendingUploadMembersObj) {
+          historySnapshots.splice(selectedSnapIdx, 1);
+        }
+        upsertSnapshot(snapshotDateInput.value, pendingUploadMembersObj, new Date().toISOString());
+        populateSnapshotSelect();
+        renderAll();
+      });
+
+      // GitHub API Upload (Generic for data.json & guides.json)
+      async function pushFileToGitHub(owner, repo, token, filePath, contentText, commitMsg) {
         const branch = SITE_CONFIG.GITHUB_BRANCH || 'main';
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/data.json`;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
         const headers = {
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/vnd.github+json',
@@ -1096,19 +1224,10 @@
 
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (getRes.ok) {
-          const meta = await getRes.json();
-          sha = meta.sha;
-        } else if (getRes.status !== 404) {
-          throw new Error(`저장소 확인 실패 (HTTP ${getRes.status})`);
-        }
+        if (getRes.ok) { sha = (await getRes.json()).sha; }
+        else if (getRes.status !== 404) { throw new Error(`저장소 확인 실패 (HTTP ${getRes.status})`); }
 
-        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
-        const body = {
-          message: `Update guild data.json (${now})`,
-          content: utf8ToBase64(pendingRawJsonText),
-          branch
-        };
+        const body = { message: commitMsg, content: utf8ToBase64(contentText), branch };
         if (sha) body.sha = sha;
 
         const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
@@ -1118,49 +1237,63 @@
         }
       }
 
-      publishGithubBtn.addEventListener('click', () => {
-        if (!pendingRawJsonText) return;
-        ghOwnerInput.value = localStorage.getItem('mkk_gh_owner') || SITE_CONFIG.GITHUB_OWNER || '';
-        ghRepoInput.value = localStorage.getItem('mkk_gh_repo') || SITE_CONFIG.GITHUB_REPO || '';
-        ghTokenInput.value = localStorage.getItem('mkk_gh_token') || '';
-        ghStatusMsg.textContent = '';
+      function openGithubModal(target) {
+        pendingPublishTarget = target;
+        document.getElementById('ghModalTitle').textContent = target === 'guides' ? '공략 게시판 서버 반영 (guides.json)' : '누적 데이터 서버 반영 (data.json)';
+        document.getElementById('ghOwnerInput').value = localStorage.getItem('mkk_gh_owner') || SITE_CONFIG.GITHUB_OWNER || '';
+        document.getElementById('ghRepoInput').value = localStorage.getItem('mkk_gh_repo') || SITE_CONFIG.GITHUB_REPO || '';
+        document.getElementById('ghTokenInput').value = localStorage.getItem('mkk_gh_token') || '';
+        document.getElementById('ghStatusMsg').textContent = '';
         githubModal.classList.add('open');
-      });
+      }
 
-      confirmGhPublishBtn.addEventListener('click', async () => {
-        const owner = ghOwnerInput.value.trim();
-        const repo = ghRepoInput.value.trim();
-        const token = ghTokenInput.value.trim();
+      publishGithubBtn.addEventListener('click', () => openGithubModal('data'));
+      publishGuidesBtn.addEventListener('click', () => openGithubModal('guides'));
+
+      document.getElementById('confirmGhPublishBtn').addEventListener('click', async () => {
+        const owner = document.getElementById('ghOwnerInput').value.trim();
+        const repo = document.getElementById('ghRepoInput').value.trim();
+        const token = document.getElementById('ghTokenInput').value.trim();
+        const statusEl = document.getElementById('ghStatusMsg');
+        const btn = document.getElementById('confirmGhPublishBtn');
+
         if (!owner || !repo || !token) {
-          ghStatusMsg.style.color = 'var(--rose)';
-          ghStatusMsg.textContent = '아이디, 저장소 이름, 토큰을 모두 입력해 주세요.';
+          statusEl.style.color = 'var(--rose)';
+          statusEl.textContent = '조직/아이디, 저장소 이름, 토큰을 모두 입력해 주세요.';
           return;
         }
-
-        confirmGhPublishBtn.disabled = true;
-        ghStatusMsg.style.color = 'var(--muted)';
-        ghStatusMsg.textContent = 'GitHub에 data.json 반영 중...';
+        btn.disabled = true;
+        statusEl.style.color = 'var(--muted)';
+        statusEl.textContent = 'GitHub에 반영 중...';
 
         try {
-          await publishToGitHub(owner, repo, token);
+          const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          if (pendingPublishTarget === 'guides') {
+            await pushFileToGitHub(owner, repo, token, 'guides.json', JSON.stringify(guidesList, null, 2), `Update guides.json (${nowStr})`);
+            guidesDirty = false;
+            publishGuidesBtn.style.display = 'none';
+            alert('공략 게시판이 GitHub에 반영되었습니다! (약 30초~1분 뒤 전체 반영)');
+          } else {
+            const payload = JSON.stringify({ version: 2, snapshots: historySnapshots }, null, 2);
+            await pushFileToGitHub(owner, repo, token, 'data.json', payload, `Update cumulative data.json (${nowStr})`);
+            publishMsg.textContent = `✅ GitHub에 누적 데이터(총 ${historySnapshots.length}회)가 성공적으로 반영되었습니다!`;
+            pendingUploadMembersObj = null;
+          }
           localStorage.setItem('mkk_gh_owner', owner);
           localStorage.setItem('mkk_gh_repo', repo);
           localStorage.setItem('mkk_gh_token', token);
           githubModal.classList.remove('open');
-          setDataUpdatedDisplay(new Date());
-          publishMsg.textContent = '✅ GitHub에 성공적으로 반영되었습니다! (30초~1분 뒤 모든 길드원에게 적용)';
-          pendingRawJsonText = null;
         } catch (err) {
-          ghStatusMsg.style.color = 'var(--rose)';
-          ghStatusMsg.textContent = '오류: ' + err.message;
+          statusEl.style.color = 'var(--rose)';
+          statusEl.textContent = '오류: ' + err.message;
         } finally {
-          confirmGhPublishBtn.disabled = false;
+          btn.disabled = false;
         }
       });
 
       downloadDataJsonBtn.addEventListener('click', () => {
-        if (!pendingRawJsonText) return;
-        const blob = new Blob([pendingRawJsonText], { type: 'application/json' });
+        const payload = JSON.stringify({ version: 2, snapshots: historySnapshots }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = 'data.json';
@@ -1168,14 +1301,34 @@
         URL.revokeObjectURL(a.href);
       });
 
-      document.getElementById('closeGhModalBtn').addEventListener('click', () => githubModal.classList.remove('open'));
-      document.getElementById('cancelGhBtn').addEventListener('click', () => githubModal.classList.remove('open'));
+      // Core Render Pipeline
+      function getActivePair() {
+        const weights = getCurrentWeights();
+        const currSnap = historySnapshots[selectedSnapIdx];
+        const prevSnap = selectedSnapIdx > 0 ? historySnapshots[selectedSnapIdx - 1] : null;
+        return {
+          curr: currSnap ? computeSnapshot(currSnap, weights) : null,
+          prev: prevSnap ? computeSnapshot(prevSnap, weights) : null
+        };
+      }
 
-      // Filter, Sort, Render
-      function getProcessedMembers() {
+      function renderAll() {
+        const { curr, prev } = getActivePair();
+        if (!curr) return;
+
+        const dtStr = formatKoreanDateTime(curr.updatedAt) || curr.date;
+        dataUpdatedText.textContent = `데이터 기준: ${dtStr} (누적 ${historySnapshots.length}회)`;
+
+        renderScoresTab(curr, prev);
+        renderTrendTab();
+        renderHofTab(curr);
+        updateCalculator();
+      }
+
+      function renderScoresTab(curr, prev) {
         const q = searchInput.value.trim().toLowerCase();
         const selectedJob = jobFilter.value;
-        const filtered = rawMembers.filter(m => {
+        const list = curr.members.filter(m => {
           if (selectedJob !== 'ALL' && m.job !== selectedJob) return false;
           if (q && !m.name.toLowerCase().includes(q) && !m.job.toLowerCase().includes(q)) return false;
           return true;
@@ -1183,12 +1336,9 @@
 
         const { key, dir } = sortState;
         const mult = dir === 'asc' ? 1 : -1;
-        filtered.sort((a, b) => {
+        list.sort((a, b) => {
           if (key === 'name') return a.name.localeCompare(b.name, 'ko') * mult;
-          if (key === 'battlePower') {
-            if (a.battlePower === b.battlePower) return a.name.localeCompare(b.name, 'ko');
-            return (a.battlePower > b.battlePower ? 1 : -1) * mult;
-          }
+          if (key === 'battlePower') return a.battlePower === b.battlePower ? a.name.localeCompare(b.name, 'ko') : (a.battlePower > b.battlePower ? 1 : -1) * mult;
           const valA = key === 'composite' ? a.composite : a.scores[key];
           const valB = key === 'composite' ? b.composite : b.scores[key];
           if (valA === null && valB === null) return 0;
@@ -1198,37 +1348,30 @@
           if (a.battlePower !== b.battlePower) return a.battlePower > b.battlePower ? -1 : 1;
           return a.name.localeCompare(b.name, 'ko');
         });
-        return filtered;
-      }
 
-      function renderKPIs(list) {
-        document.getElementById('kpiCount').textContent = `${rawMembers.length}명`;
-        document.getElementById('kpiFiltered').textContent = list.length === rawMembers.length ? '전체 인원 표시 중' : `필터 결과 ${list.length}명 표시 중`;
+        // KPIs
+        document.getElementById('kpiCount').innerHTML = `${curr.members.length}명 ${prev ? formatDeltaHtml(curr.members.length - prev.members.length, 0) : ''}`;
+        document.getElementById('kpiFiltered').textContent = list.length === curr.members.length ? '전체 인원 표시 중' : `필터 결과 ${list.length}명`;
         document.getElementById('kpiSeasonSub').textContent = `${SEASONS[currentSeason].label} 가중치 기준`;
-        if (list.length === 0) {
-          ['kpiAvgBp','kpiMaxBp','kpiAvgScore','kpiTopName','kpiTopScore'].forEach(id => document.getElementById(id).textContent = '-');
-          return;
-        }
-        let sumBp = 0n, maxBp = 0n, maxBpName = '', sumComp = 0, compCount = 0, topMember = null;
-        for (const m of list) {
-          sumBp += m.battlePower;
-          if (m.battlePower > maxBp) { maxBp = m.battlePower; maxBpName = m.name; }
-          if (m.composite !== null) {
-            sumComp += m.composite; compCount++;
-            if (!topMember || m.composite > topMember.composite) topMember = m;
-          }
-        }
-        document.getElementById('kpiAvgBp').textContent = formatKoreanPower(sumBp / BigInt(list.length));
-        document.getElementById('kpiMaxBp').textContent = `최고 ${formatKoreanPower(maxBp)} (${maxBpName})`;
-        const avgComp = compCount > 0 ? (Math.round((sumComp / compCount) * 10) / 10).toFixed(1) : '-';
-        document.getElementById('kpiAvgScore').textContent = avgComp !== '-' ? `${avgComp}점` : '-';
-        if (topMember) {
-          document.getElementById('kpiTopName').textContent = topMember.name;
-          document.getElementById('kpiTopScore').textContent = `종합 ${topMember.composite.toFixed(1)}점 · ${topMember.job}`;
-        }
-      }
 
-      function updateSortHeaders() {
+        if (list.length > 0) {
+          let sumBp = 0n, maxBp = 0n, maxBpName = '', sumComp = 0, cntComp = 0, topM = null;
+          for (const m of list) {
+            sumBp += m.battlePower;
+            if (m.battlePower > maxBp) { maxBp = m.battlePower; maxBpName = m.name; }
+            if (m.composite !== null) { sumComp += m.composite; cntComp++; if (!topM || m.composite > topM.composite) topM = m; }
+          }
+          document.getElementById('kpiAvgBp').textContent = formatKoreanPower(sumBp / BigInt(list.length));
+          document.getElementById('kpiMaxBp').textContent = `최고 ${formatKoreanPower(maxBp)} (${maxBpName})`;
+          const avgComp = cntComp > 0 ? Math.round((sumComp / cntComp) * 10) / 10 : null;
+          const compDelta = (list.length === curr.members.length && prev && avgComp !== null && prev.avgComposite !== null)
+            ? formatDeltaHtml(avgComp - prev.avgComposite, 1) : '';
+          document.getElementById('kpiAvgScore').innerHTML = avgComp !== null ? `${avgComp.toFixed(1)}점 ${compDelta}` : '-';
+          document.getElementById('kpiTopName').textContent = topM ? topM.name : '-';
+          document.getElementById('kpiTopScore').textContent = topM ? `종합 ${topM.composite.toFixed(1)}점 · ${topM.job}` : '-';
+        }
+
+        // Headers
         const weights = getCurrentWeights();
         document.querySelectorAll('#scoreTable thead th[data-key]').forEach(th => {
           const k = th.getAttribute('data-key');
@@ -1242,131 +1385,376 @@
             th.classList.toggle('col-muted', w === 0);
           }
         });
-      }
 
-      function renderTable(list) {
+        // Rows
         if (list.length === 0) {
           scoreTbody.innerHTML = '<tr><td colspan="8" style="padding:40px 16px; color:var(--muted); text-align:center;">조건에 맞는 길드원이 없습니다.</td></tr>';
           return;
         }
-        const weights = getCurrentWeights();
+
         scoreTbody.innerHTML = list.map((m, idx) => {
           const rank = idx + 1;
           const rankCls = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
-          const lvStr = m.level !== null ? `Lv.${m.level}` : 'Lv.-';
-          const compText = m.composite !== null ? m.composite.toFixed(1) : '-';
-          const missingMark = m.hasMissing ? '<span class="missing-star" title="활성 컨텐츠 중 미참여로 정규화 적용">*</span>' : '';
+          const prevM = prev ? prev.map[m.name] : null;
+          const isNew = prev && !prevM;
+          const compDiff = (prevM && m.composite !== null && prevM.composite !== null) ? m.composite - prevM.composite : null;
+          const missingMark = m.hasMissing ? '<span class="missing-star">*</span>' : '';
+
           const cells = CONTENT_LIST.map(c => {
             const val = m.scores[c.key], pct = m.pcts[c.key];
-            return `<td class="${weights[c.key] === 0 ? 'col-muted' : ''}"><div class="score-cell"><span class="score-badge tnum ${getTierClass(val)}">${val !== null ? val : '-'}</span>${formatPct(pct)}</div></td>`;
+            const prevVal = prevM ? prevM.scores[c.key] : null;
+            const diffHtml = (val !== null && prevVal !== null) ? formatDeltaHtml(val - prevVal, 0) : '';
+            return `<td class="${weights[c.key] === 0 ? 'col-muted' : ''}">
+              <div class="score-cell">
+                <span class="score-badge tnum ${getTierClass(val)}">${val !== null ? val : '-'}</span>
+                <div style="display:flex; gap:4px; align-items:center;">${formatPct(pct)}${diffHtml}</div>
+              </div>
+            </td>`;
           }).join('');
+
           return `<tr data-nick="${escapeHtml(m.name)}">
-            <td><div class="member-cell"><span class="rank-num tnum ${rankCls}">${rank}</span><div><div class="member-name">${escapeHtml(m.name)}</div><div class="member-meta">${escapeHtml(lvStr)} / ${escapeHtml(m.job)}</div></div></div></td>
+            <td>
+              <div class="member-cell">
+                <span class="rank-num tnum ${rankCls}">${rank}</span>
+                <div>
+                  <div class="member-name">${escapeHtml(m.name)} ${isNew ? '<span class="delta-wrap delta-new">NEW</span>' : ''}</div>
+                  <div class="member-meta">${m.level ? `Lv.${m.level}` : 'Lv.-'} / ${escapeHtml(m.job)}</div>
+                </div>
+              </div>
+            </td>
             <td class="bp-text tnum">${escapeHtml(m.battlePowerFormatted)}</td>
-            <td><span class="composite-pill tnum ${getTierClass(m.composite)}">${compText}${missingMark}</span></td>
+            <td>
+              <div class="score-cell">
+                <span class="composite-pill tnum ${getTierClass(m.composite)}">${m.composite !== null ? m.composite.toFixed(1) : '-'}${missingMark}</span>
+                ${compDiff !== null ? formatDeltaHtml(compDiff, 1) : ''}
+              </div>
+            </td>
             ${cells}
           </tr>`;
         }).join('');
       }
 
-      function generateTopComment(m, weights) {
-        const active = CONTENT_LIST.filter(c => weights[c.key] > 0 && m.scores[c.key] !== null).map(c => ({ ...c, score: m.scores[c.key], pct: m.pcts[c.key] }));
-        if (active.length === 0) return '집계 가능한 컨텐츠 기록이 없습니다.';
-        const sorted = [...active].sort((a, b) => b.score - a.score || (b.pct ?? 0) - (a.pct ?? 0));
-        const bestLabels = sorted.filter(x => x.score === sorted[0].score).slice(0, 2)
-          .map(x => `<strong>${x.label} ${x.score}점${x.pct > 0 ? `(+${x.pct}%)` : ''}</strong>`).join(', ');
-        const topPctItem = [...active].filter(x => x.pct !== null).sort((a, b) => b.pct - a.pct)[0];
-        if (active.every(x => x.score >= 95)) return `전 컨텐츠 95점 이상을 기록한 완벽한 육각형 에이스! 특히 ${bestLabels}에서 동투력·동일직업 최정상급 효율을 보여줍니다.`;
-        if (active.every(x => x.score >= 90)) return `모든 활성 컨텐츠가 90점 이상인 빈틈없는 올라운더입니다. ${bestLabels} 기록이 특히 돋보입니다.`;
-        if (topPctItem && topPctItem.pct >= 100) return `${bestLabels}에서 압도적인 고점을 기록하며 길드 최상위권을 견인 중입니다. (동투력·동직업 대비 ${topPctItem.label} +${topPctItem.pct}%)`;
-        return `${bestLabels}을(를) 중심으로 동투력·동일직업 대비 뛰어난 실력 효율을 발휘하고 있습니다.`;
+      // Feature 2 & 3: Trend Chart & Roster Diff Report
+      function renderTrendTab() {
+        const weights = getCurrentWeights();
+        const computedList = historySnapshots.map(s => computeSnapshot(s, weights));
+        const curr = computedList[selectedSnapIdx];
+        const prev = selectedSnapIdx > 0 ? computedList[selectedSnapIdx - 1] : null;
+
+        document.getElementById('trendCountBadge').textContent = `누적 ${historySnapshots.length}회 · ${SEASONS[currentSeason].label}`;
+        document.getElementById('trendEmptyHint').style.display = historySnapshots.length < 2 ? 'block' : 'none';
+
+        // Guild Avg Diff Cards
+        const avgItems = [
+          { label: '종합 평균', val: curr.avgComposite, prevVal: prev ? prev.avgComposite : null },
+          ...CONTENT_LIST.map(c => ({ label: c.label, val: curr.avgContents[c.key], prevVal: prev ? prev.avgContents[c.key] : null }))
+        ];
+        document.getElementById('avgDiffGrid').innerHTML = avgItems.map(it => {
+          const diff = (it.val !== null && it.prevVal !== null) ? formatDeltaHtml(it.val - it.prevVal, 1) : '<span class="delta-flat">-</span>';
+          return `<div class="avg-diff-item">
+            <div class="avg-diff-label">${it.label}</div>
+            <div class="avg-diff-val tnum">${it.val !== null ? it.val.toFixed(1) : '-'}</div>
+            <div style="margin-top:2px;">${diff}</div>
+          </div>`;
+        }).join('');
+
+        // Chart.js Guild Trend
+        if (typeof Chart !== 'undefined') {
+          const ctx = document.getElementById('guildTrendChart').getContext('2d');
+          if (guildChartInstance) guildChartInstance.destroy();
+
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const textColor = isDark ? '#a39788' : '#766a5c';
+          const gridColor = isDark ? '#332e27' : '#e7dfd1';
+
+          const recentList = computedList.slice(-8);
+          const labels = recentList.map(x => x.date);
+          const datasets = [
+            {
+              label: '종합 점수 평균',
+              data: recentList.map(x => x.avgComposite),
+              borderColor: isDark ? '#e09343' : '#c97a2b',
+              backgroundColor: isDark ? '#e09343' : '#c97a2b',
+              borderWidth: 3.5,
+              tension: 0.25,
+              pointRadius: 4
+            },
+            ...CONTENT_LIST.map(c => ({
+              label: c.label,
+              data: recentList.map(x => x.avgContents[c.key]),
+              borderColor: c.color,
+              backgroundColor: c.color,
+              borderWidth: 1.8,
+              borderDash: weights[c.key] === 0 ? [4, 4] : [],
+              tension: 0.25,
+              pointRadius: 3
+            }))
+          ];
+
+          guildChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels, datasets },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: { legend: { labels: { color: textColor, font: { weight: '700' } } } },
+              scales: {
+                x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { min: 0, max: 100, ticks: { color: textColor }, grid: { color: gridColor } }
+              }
+            }
+          });
+        }
+
+        // Roster Diff Report (Feature 3)
+        const reportEl = document.getElementById('rosterReportBody');
+        const badgeEl = document.getElementById('rosterCompareBadge');
+        if (!prev) {
+          badgeEl.textContent = '비교 대상 없음';
+          reportEl.innerHTML = `<div style="padding:20px; text-align:center; color:var(--muted); font-size:13.5px;">
+            직전 주차 데이터가 없어 변동 길드원을 비교할 수 없습니다. 다음 주차 데이터를 누적 추가하면 자동으로 리포트가 생성됩니다.
+          </div>`;
+          return;
+        }
+
+        badgeEl.textContent = `${prev.date} → ${curr.date}`;
+        const leftMembers = prev.members.filter(m => !curr.map[m.name]).sort((a, b) => (b.composite ?? -1) - (a.composite ?? -1));
+        const joinedMembers = curr.members.filter(m => !prev.map[m.name]).sort((a, b) => (b.composite ?? -1) - (a.composite ?? -1));
+
+        const avgOf = (arr) => {
+          const valid = arr.filter(x => x.composite !== null);
+          return valid.length > 0 ? Math.round((valid.reduce((s, x) => s + x.composite, 0) / valid.length) * 10) / 10 : null;
+        };
+        const avgLeft = avgOf(leftMembers);
+        const avgJoined = avgOf(joinedMembers);
+
+        let verdict = '';
+        if (leftMembers.length === 0 && joinedMembers.length === 0) {
+          verdict = '직전 주차 대비 길드원 변동(유입·이탈)이 없습니다. 기존 멤버 그대로 안정적으로 유지 중입니다.';
+        } else if (avgJoined !== null && avgLeft !== null) {
+          const diff = Math.round((avgJoined - avgLeft) * 10) / 10;
+          if (diff >= 5) verdict = `🚀 신규 유입 평균(${avgJoined.toFixed(1)}점)이 이탈자 평균(${avgLeft.toFixed(1)}점)보다 +${diff.toFixed(1)}점 높아 성공적인 길드 전력 보강이 이루어졌습니다!`;
+          else if (diff <= -5) verdict = `⚠️ 신규 유입 평균(${avgJoined.toFixed(1)}점)이 이탈자 평균(${avgLeft.toFixed(1)}점)보다 ${diff.toFixed(1)}점 낮아 단기 전력 공백이 있습니다. 신규 인원 세팅 공유를 권장합니다.`;
+          else verdict = `⚖️ 신규 유입 평균(${avgJoined.toFixed(1)}점)과 이탈자 평균(${avgLeft.toFixed(1)}점)의 차이가 ${diff > 0 ? '+' : ''}${diff.toFixed(1)}점으로 비슷한 전력 수준을 유지하고 있습니다.`;
+        } else if (joinedMembers.length > 0) {
+          verdict = `🎉 이탈자 없이 신규 길드원 ${joinedMembers.length}명(평균 ${avgJoined !== null ? avgJoined.toFixed(1) + '점' : '-'})이 합류해 길드 규모가 확대되었습니다.`;
+        } else {
+          verdict = `📉 신규 유입 없이 ${leftMembers.length}명(직전 평균 ${avgLeft !== null ? avgLeft.toFixed(1) + '점' : '-'})이 이탈했습니다. 빈자리 충원이 필요합니다.`;
+        }
+
+        const renderRosterList = (arr, emptyText) => {
+          if (arr.length === 0) return `<div style="font-size:13px; color:var(--muted); padding:10px 0;">${emptyText}</div>`;
+          return `<ul class="roster-list">${arr.map(m => `
+            <li class="roster-item">
+              <span><strong>${escapeHtml(m.name)}</strong> <span style="color:var(--muted); font-size:12px;">(${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)})</span></span>
+              <span class="score-badge tnum ${getTierClass(m.composite)}">${m.composite !== null ? m.composite.toFixed(1) + '점' : '-'}</span>
+            </li>`).join('')}</ul>`;
+        };
+
+        reportEl.innerHTML = `
+          <div class="roster-grid">
+            <div class="roster-box">
+              <h3><span>🔴 이탈 길드원 (${leftMembers.length}명)</span><span class="tnum" style="font-size:13px; color:var(--rose);">평균 ${avgLeft !== null ? avgLeft.toFixed(1) + '점' : '-'}</span></h3>
+              ${renderRosterList(leftMembers, '이탈한 길드원이 없습니다.')}
+            </div>
+            <div class="roster-box">
+              <h3><span>🟢 신규 유입 길드원 (${joinedMembers.length}명)</span><span class="tnum" style="font-size:13px; color:var(--emerald);">평균 ${avgJoined !== null ? avgJoined.toFixed(1) + '점' : '-'}</span></h3>
+              ${renderRosterList(joinedMembers, '새로 들어온 길드원이 없습니다.')}
+            </div>
+          </div>
+          <div class="roster-summary-box">${verdict}</div>
+        `;
       }
 
-      function generateWorstDiagnosis(m, weights) {
-        const activeAll = CONTENT_LIST.filter(c => weights[c.key] > 0);
-        const missing = activeAll.filter(c => m.scores[c.key] === null);
-        const active = activeAll.filter(c => m.scores[c.key] !== null).map(c => ({ ...c, score: m.scores[c.key], pct: m.pcts[c.key] }));
-        if (active.length === 0) return '활성 컨텐츠 참여 기록이 전혀 없습니다.';
-        const sortedAsc = [...active].sort((a, b) => a.score - b.score);
-        const lowItems = sortedAsc.filter(x => x.score < 50);
-        const veryLowItems = sortedAsc.filter(x => x.score < 35);
-        const avgScore = active.reduce((acc, x) => acc + x.score, 0) / active.length;
-        const missingNote = missing.length > 0 ? ` (${missing.map(x => x.label).join(', ')} 미참여)` : '';
-
-        if (m.composite < 50 || lowItems.length >= Math.ceil(active.length * 0.6)) {
-          const worstNames = sortedAsc.slice(0, 2).map(x => `${x.label}(${x.score}점)`).join(', ');
-          return `<strong>과한 '뻥투(뻥투력)' 의심!</strong> 전투력(${m.battlePowerFormatted}) 대비 동일 직업군 실력 점수가 전반적으로 크게 낮습니다. 특히 <strong>${worstNames}</strong> 효율이 저조하므로 세팅·컨트롤 전반 점검이 필요합니다.${missingNote}`;
-        }
-        if (veryLowItems.length > 0) {
-          const targetTxt = veryLowItems.slice(0, 2).map(x => `<strong>${x.label}(${x.score}점)</strong>`).join(', ');
-          return `다른 컨텐츠 대비 ${targetTxt} 점수가 유독 낮아 종합 점수를 크게 깎아먹고 있습니다. 해당 컨텐츠 프리셋·공략 보완만으로 순위 급상승이 가능합니다.${missingNote}`;
-        }
-        const weakest = sortedAsc[0], second = sortedAsc[1];
-        if (avgScore < 65) {
-          return `전반적인 실력 효율이 동투력 평균권에 머물러 있어 <strong>경미한 뻥투력 경향</strong>이 보입니다. 우선 <strong>${weakest.label}(${weakest.score}점)</strong>${second ? `, ${second.label}(${second.score}점)` : ''}부터 개선을 권장합니다.${missingNote}`;
-        }
-        return `길드 내 하위권이나 전반적인 수준은 준수합니다. 상대적으로 약한 <strong>${weakest.label}(${weakest.score}점)</strong> 보완 시 상위권 도약이 가능합니다.${missingNote}`;
-      }
-
-      function renderHallOfFame() {
+      // Feature 4: HOF & All Member Comments
+      function renderHofTab(curr) {
         const weights = getCurrentWeights();
         document.getElementById('hofSeasonBadge').textContent = `${SEASONS[currentSeason].label} 기준`;
-        const valid = rawMembers.filter(m => m.composite !== null).sort((a, b) => b.composite - a.composite || (b.battlePower > a.battlePower ? 1 : -1));
+        const valid = curr.members.filter(m => m.composite !== null).sort((a, b) => b.composite - a.composite || (b.battlePower > a.battlePower ? 1 : -1));
         const top3 = valid.slice(0, 3);
         const top3Set = new Set(top3.map(m => m.name));
         const rem = valid.filter(m => !top3Set.has(m.name));
         const worst3 = (rem.length >= 3 ? rem.slice(-3) : valid.slice(-Math.min(3, valid.length))).reverse();
-        const medals = [
-          { cls: 'gold', label: '🥇 1위 · MVP' },
-          { cls: 'silver', label: '🥈 2위' },
-          { cls: 'bronze', label: '🥉 3위' }
-        ];
+        const medals = [{ cls: 'gold', label: '🥇 1위 · MVP' }, { cls: 'silver', label: '🥈 2위' }, { cls: 'bronze', label: '🥉 3위' }];
 
         document.getElementById('top3Grid').innerHTML = top3.map((m, idx) => {
-          const chips = CONTENT_LIST.filter(c => weights[c.key] > 0).map(c => {
-            const v = m.scores[c.key];
-            return `<span class="mini-chip tnum ${v !== null && v >= 95 ? 'strong' : ''}">${c.label} ${v !== null ? v : '-'}</span>`;
-          }).join('');
+          const ev = evaluateMember(m, weights);
+          const chips = CONTENT_LIST.filter(c => weights[c.key] > 0).map(c => `<span class="mini-chip tnum ${m.scores[c.key] >= 95 ? 'strong' : ''}">${c.label} ${m.scores[c.key] ?? '-'}</span>`).join('');
           return `<div class="hof-card ${medals[idx].cls}" data-nick="${escapeHtml(m.name)}">
             <div class="hof-top">
               <div><span class="hof-medal ${medals[idx].cls}">${medals[idx].label}</span><div class="hof-name">${escapeHtml(m.name)}</div><div class="hof-meta">${m.level ? `Lv.${m.level}` : 'Lv.-'} · ${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)}</div></div>
               <div class="hof-score-box"><div class="hof-score-num tnum" style="color:var(--emerald);">${m.composite.toFixed(1)}</div><div class="hof-score-label">종합 점수</div></div>
             </div>
             <div class="hof-mini-stats">${chips}</div>
-            <div class="hof-comment">${generateTopComment(m, weights)}</div>
+            <div class="hof-comment">${ev.text}</div>
           </div>`;
         }).join('');
 
         document.getElementById('worst3Grid').innerHTML = worst3.map((m, idx) => {
-          const chips = CONTENT_LIST.filter(c => weights[c.key] > 0).map(c => {
-            const v = m.scores[c.key];
-            return `<span class="mini-chip tnum ${v !== null && v < 50 ? 'weak' : ''}">${c.label} ${v !== null ? v : '미참여'}</span>`;
-          }).join('');
+          const ev = evaluateMember(m, weights);
+          const chips = CONTENT_LIST.filter(c => weights[c.key] > 0).map(c => `<span class="mini-chip tnum ${m.scores[c.key] !== null && m.scores[c.key] < 50 ? 'weak' : ''}">${c.label} ${m.scores[c.key] ?? '미참여'}</span>`).join('');
           return `<div class="hof-card worst" data-nick="${escapeHtml(m.name)}">
             <div class="hof-top">
               <div><span class="hof-medal worst">⚠️ 점검 필요 #${idx + 1}</span><div class="hof-name">${escapeHtml(m.name)}</div><div class="hof-meta">${m.level ? `Lv.${m.level}` : 'Lv.-'} · ${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)}</div></div>
               <div class="hof-score-box"><div class="hof-score-num tnum" style="color:var(--rose);">${m.composite.toFixed(1)}</div><div class="hof-score-label">종합 점수</div></div>
             </div>
             <div class="hof-mini-stats">${chips}</div>
-            <div class="hof-comment">${generateWorstDiagnosis(m, weights)}</div>
+            <div class="hof-comment">${ev.text}</div>
+          </div>`;
+        }).join('');
+
+        // All Members One-line Comments
+        document.getElementById('allCommentsGrid').innerHTML = valid.map((m, idx) => {
+          const ev = evaluateMember(m, weights);
+          return `<div class="comment-row-card" data-nick="${escapeHtml(m.name)}">
+            <div class="comment-row-head">
+              <div>
+                <strong style="font-size:15px;">${idx + 1}. ${escapeHtml(m.name)}</strong>
+                <span style="font-size:12px; color:var(--muted); margin-left:6px;">${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="tag-pill ${ev.tagCls}">${ev.tag}</span>
+                <span class="score-badge tnum ${getTierClass(m.composite)}">${m.composite.toFixed(1)}</span>
+              </div>
+            </div>
+            <div style="font-size:13px; color:var(--ink); line-height:1.5;">${ev.text}</div>
           </div>`;
         }).join('');
       }
 
-      function renderAll() {
-        const list = getProcessedMembers();
-        renderKPIs(list);
-        updateSortHeaders();
-        renderTable(list);
-        renderHallOfFame();
+      // Feature 5: Guides & Simulator
+      function renderGuidesList() {
+        const el = document.getElementById('guidesList');
+        if (guidesList.length === 0) {
+          el.innerHTML = '<div style="padding:24px; text-align:center; color:var(--muted); font-size:13.5px;">등록된 공략이 없습니다.</div>';
+          return;
+        }
+        el.innerHTML = guidesList.map(g => `
+          <div class="guide-item">
+            <div class="guide-head">
+              <div><span class="guide-cat">${escapeHtml(g.category || '공략')}</span><span class="guide-title">${escapeHtml(g.title)}</span></div>
+              ${userRole === 'admin' ? `<div style="display:flex; gap:5px; flex-shrink:0;">
+                <button type="button" class="btn btn-sm" data-edit-guide="${escapeHtml(g.id)}">수정</button>
+                <button type="button" class="btn btn-danger btn-sm" data-del-guide="${escapeHtml(g.id)}">삭제</button>
+              </div>` : ''}
+            </div>
+            <div class="guide-body">${escapeHtml(g.body)}</div>
+            <div class="guide-date tnum">최종 수정: ${escapeHtml(g.updatedAt || '-')}</div>
+          </div>
+        `).join('');
       }
 
+      addGuideBtn.addEventListener('click', () => {
+        editingGuideId = null;
+        document.getElementById('guideModalTitle').textContent = '새 공략 작성';
+        document.getElementById('guideCatInput').value = '';
+        document.getElementById('guideTitleInput').value = '';
+        document.getElementById('guideBodyInput').value = '';
+        guideModal.classList.add('open');
+      });
+
+      document.getElementById('guidesList').addEventListener('click', (e) => {
+        if (userRole !== 'admin') return;
+        const editId = e.target.getAttribute('data-edit-guide');
+        const delId = e.target.getAttribute('data-del-guide');
+        if (editId) {
+          const g = guidesList.find(x => x.id === editId);
+          if (!g) return;
+          editingGuideId = editId;
+          document.getElementById('guideModalTitle').textContent = '공략 수정';
+          document.getElementById('guideCatInput').value = g.category || '';
+          document.getElementById('guideTitleInput').value = g.title || '';
+          document.getElementById('guideBodyInput').value = g.body || '';
+          guideModal.classList.add('open');
+        } else if (delId) {
+          if (!confirm('이 공략을 삭제하시겠습니까?')) return;
+          guidesList = guidesList.filter(x => x.id !== delId);
+          guidesDirty = true;
+          publishGuidesBtn.style.display = 'inline-flex';
+          renderGuidesList();
+        }
+      });
+
+      document.getElementById('saveGuideBtn').addEventListener('click', () => {
+        const cat = document.getElementById('guideCatInput').value.trim() || '공략';
+        const title = document.getElementById('guideTitleInput').value.trim();
+        const body = document.getElementById('guideBodyInput').value.trim();
+        if (!title || !body) { alert('제목과 내용을 모두 입력해 주세요.'); return; }
+        const today = toLocalDateStr(new Date());
+        if (editingGuideId) {
+          const idx = guidesList.findIndex(x => x.id === editingGuideId);
+          if (idx >= 0) guidesList[idx] = { ...guidesList[idx], category: cat, title, body, updatedAt: today };
+        } else {
+          guidesList.unshift({ id: 'g_' + Date.now(), category: cat, title, body, updatedAt: today });
+        }
+        guidesDirty = true;
+        publishGuidesBtn.style.display = 'inline-flex';
+        guideModal.classList.remove('open');
+        renderGuidesList();
+      });
+
+      // Calculator
+      function updateCalculator() {
+        const weights = getCurrentWeights();
+        document.getElementById('calcSeasonBadge').textContent = SEASONS[currentSeason].label;
+        let wSum = 0, wTotal = 0;
+        for (const c of CONTENT_LIST) {
+          const inp = document.getElementById(`calc_${c.key}`);
+          const w = weights[c.key] || 0;
+          inp.disabled = w === 0;
+          inp.parentElement.style.opacity = w === 0 ? '0.4' : '1';
+          if (w > 0) {
+            const val = Math.max(0, Math.min(100, Number(inp.value) || 0));
+            wSum += val * w;
+            wTotal += w;
+          }
+        }
+        const simScore = wTotal > 0 ? Math.round((wSum / wTotal) * 10) / 10 : 0;
+        document.getElementById('calcResultScore').textContent = `${simScore.toFixed(1)}점`;
+
+        const { curr } = getActivePair();
+        if (!curr) return;
+        const selectedNick = document.getElementById('calcMemberSelect').value;
+        const others = curr.members.filter(m => m.composite !== null && m.name !== selectedNick);
+        const rank = others.filter(m => m.composite > simScore).length + 1;
+        const total = others.length + 1;
+        document.getElementById('calcResultRank').textContent = `${rank}위 / ${total}명`;
+
+        const diffEl = document.getElementById('calcResultDiff');
+        if (selectedNick && curr.map[selectedNick] && curr.map[selectedNick].composite !== null) {
+          const orig = curr.map[selectedNick].composite;
+          const diff = Math.round((simScore - orig) * 10) / 10;
+          diffEl.textContent = `현재(${orig.toFixed(1)}점) 대비 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}점`;
+        } else {
+          diffEl.textContent = '';
+        }
+      }
+
+      document.getElementById('calcMemberSelect').addEventListener('change', (e) => {
+        const { curr } = getActivePair();
+        const m = curr && curr.map[e.target.value];
+        if (m) {
+          CONTENT_LIST.forEach(c => {
+            document.getElementById(`calc_${c.key}`).value = m.scores[c.key] ?? 0;
+          });
+        }
+        updateCalculator();
+      });
+      CONTENT_LIST.forEach(c => document.getElementById(`calc_${c.key}`).addEventListener('input', updateCalculator));
+
+      // Member Detail Modal (with personal trend chart)
       function openDetailModal(nick) {
-        const m = rawMembers.find(x => x.name === nick);
+        const { curr } = getActivePair();
+        const m = curr && curr.map[nick];
         if (!m) return;
         const weights = getCurrentWeights();
+        const ev = evaluateMember(m, weights);
+
         document.getElementById('modalName').textContent = m.name;
         document.getElementById('modalMeta').textContent = `${m.level ? `Lv.${m.level}` : 'Lv.-'} · ${m.job} · 전투력 ${m.battlePowerFormatted}`;
+        document.getElementById('modalCommentBox').innerHTML = `<span class="tag-pill ${ev.tagCls}" style="margin-right:6px;">${ev.tag}</span>${ev.text}`;
+
         document.getElementById('modalBars').innerHTML = CONTENT_LIST.map(c => {
           const w = weights[c.key], val = m.scores[c.key], pct = m.pcts[c.key];
           const width = val !== null ? Math.max(0, Math.min(100, val)) : 0;
@@ -1374,69 +1762,95 @@
           let barColor = 'var(--accent)';
           if (val !== null) barColor = val >= 90 ? 'var(--emerald)' : val >= 70 ? 'var(--blue)' : val >= 50 ? 'var(--amber)' : 'var(--rose)';
           return `<div class="bar-row ${w === 0 ? 'muted' : ''}">
-            <div class="bar-top"><span>${c.label} <span style="color:var(--muted); font-weight:600;">(${w > 0 ? `가중치 ${w}` : '현재 시즌 제외'})</span></span><span class="tnum">${val !== null ? `${val}점${pctStr}` : '미참여'}</span></div>
+            <div class="bar-top"><span>${c.label} <span style="color:var(--muted); font-weight:600;">(${w > 0 ? `가중치 ${w}` : '제외'})</span></span><span class="tnum">${val !== null ? `${val}점${pctStr}` : '미참여'}</span></div>
             <div class="bar-track"><div class="bar-fill" style="width:${width}%; background:${barColor};"></div></div>
           </div>`;
         }).join('');
+
         document.getElementById('modalCompositeLabel').textContent = `가중 종합 점수 (${SEASONS[currentSeason].label})`;
         const compEl = document.getElementById('modalComposite');
         compEl.className = `composite-pill tnum ${getTierClass(m.composite)}`;
         compEl.textContent = m.composite !== null ? `${m.composite.toFixed(1)}점` : '-';
+
         detailModal.classList.add('open');
+
+        // Personal Trend Chart
+        if (typeof Chart !== 'undefined') {
+          const ctx = document.getElementById('memberTrendChart').getContext('2d');
+          if (memberChartInstance) memberChartInstance.destroy();
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          const textColor = isDark ? '#a39788' : '#766a5c';
+          const gridColor = isDark ? '#332e27' : '#e7dfd1';
+
+          const points = historySnapshots.slice(-8).map(s => {
+            const comp = computeSnapshot(s, weights);
+            const found = comp.map[nick];
+            return { date: s.date, composite: found ? found.composite : null, boss: found ? found.scores.guild_boss_user : null };
+          });
+
+          memberChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: points.map(p => p.date),
+              datasets: [
+                { label: '종합 점수', data: points.map(p => p.composite), borderColor: '#c97a2b', backgroundColor: '#c97a2b', borderWidth: 3, tension: 0.25 },
+                { label: '토벌전', data: points.map(p => p.boss), borderColor: '#2563eb', backgroundColor: '#2563eb', borderWidth: 1.8, borderDash: [4, 4], tension: 0.25 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { color: textColor, font: { size: 11, weight: '700' } } } },
+              scales: {
+                x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
+                y: { min: 0, max: 100, ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+              }
+            }
+          });
+        }
       }
 
-      function exportCsv() {
-        const list = getProcessedMembers();
-        const headers = ['순위','길드원명','레벨','직업','전투력',`종합점수(${SEASONS[currentSeason].label})`,'토벌전점수','토벌전(%)','대항전점수','대항전(%)','불꽃늑대점수','불꽃늑대(%)','보스대전점수','보스대전(%)','수련장점수','수련장(%)'];
-        const rows = list.map((m, i) => [
-          i + 1, m.name, m.level ?? '', m.job, m.battlePower.toString(), m.composite !== null ? m.composite.toFixed(1) : '',
-          m.scores.guild_boss_user ?? '', m.pcts.guild_boss_user ?? '',
-          m.scores.guild_league_user ?? '', m.pcts.guild_league_user ?? '',
-          m.scores.inferno_wolf ?? '', m.pcts.inferno_wolf ?? '',
-          m.scores.guild_versus_user ?? '', m.pcts.guild_versus_user ?? '',
-          m.scores.guild_training_user ?? '', m.pcts.guild_training_user ?? ''
-        ]);
-        const csvContent = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      // CSV Export
+      exportCsvBtn.addEventListener('click', () => {
+        const { curr } = getActivePair();
+        if (!curr) return;
+        const headers = ['순위','길드원명','레벨','직업','전투력',`종합점수(${SEASONS[currentSeason].label})`,'토벌전','대항전','불꽃늑대','보스대전','수련장'];
+        const rows = [...curr.members]
+          .sort((a, b) => (b.composite ?? -1) - (a.composite ?? -1))
+          .map((m, i) => [i+1, m.name, m.level ?? '', m.job, m.battlePower.toString(), m.composite !== null ? m.composite.toFixed(1) : '', m.scores.guild_boss_user ?? '', m.scores.guild_league_user ?? '', m.scores.inferno_wolf ?? '', m.scores.guild_versus_user ?? '', m.scores.guild_training_user ?? '']);
+        const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `${SITE_CONFIG.GUILD_NAME}_${currentSeason}_컨텐츠점수.csv`;
+        a.download = `${SITE_CONFIG.GUILD_NAME}_${curr.date}_${currentSeason}.csv`;
         a.click();
         URL.revokeObjectURL(a.href);
-      }
+      });
 
-      // Admin Upload & Drag-Drop Events
+      // Events
       adminUploadBtn.addEventListener('click', () => { if (userRole === 'admin') fileInput.click(); });
       uploadCard.addEventListener('click', () => { if (userRole === 'admin') fileInput.click(); });
       selectFileBtn.addEventListener('click', (e) => { e.stopPropagation(); if (userRole === 'admin') fileInput.click(); });
-      fileInput.addEventListener('change', (e) => {
-        if (userRole === 'admin' && e.target.files[0]) handleAdminFile(e.target.files[0]);
-        fileInput.value = '';
-      });
+      fileInput.addEventListener('change', (e) => { if (userRole === 'admin' && e.target.files[0]) handleAdminFile(e.target.files[0]); fileInput.value = ''; });
 
       let dragCounter = 0;
-      window.addEventListener('dragenter', (e) => {
-        if (userRole !== 'admin') return;
-        e.preventDefault(); dragCounter++; dropOverlay.classList.add('active');
-      });
+      window.addEventListener('dragenter', (e) => { if (userRole !== 'admin') return; e.preventDefault(); dragCounter++; dropOverlay.classList.add('active'); });
       window.addEventListener('dragover', (e) => { if (userRole === 'admin') e.preventDefault(); });
-      window.addEventListener('dragleave', (e) => {
-        if (userRole !== 'admin') return;
-        e.preventDefault(); dragCounter--;
-        if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.remove('active'); }
-      });
-      window.addEventListener('drop', (e) => {
-        if (userRole !== 'admin') return;
-        e.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('active');
-        if (e.dataTransfer?.files?.[0]) handleAdminFile(e.dataTransfer.files[0]);
+      window.addEventListener('dragleave', (e) => { if (userRole !== 'admin') return; e.preventDefault(); dragCounter--; if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.remove('active'); } });
+      window.addEventListener('drop', (e) => { if (userRole !== 'admin') return; e.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('active'); if (e.dataTransfer?.files?.[0]) handleAdminFile(e.dataTransfer.files[0]); });
+
+      snapshotSelect.addEventListener('change', () => {
+        selectedSnapIdx = Number(snapshotSelect.value);
+        populateJobAndCalcFilters();
+        renderAll();
       });
 
-      // UI Events
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
           document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+          if (target === 'trend') renderTrendTab();
         });
       });
 
@@ -1446,7 +1860,6 @@
           if (!SEASONS[next] || next === currentSeason) return;
           currentSeason = next;
           document.querySelectorAll('.season-btn').forEach(b => b.classList.toggle('active', b === btn));
-          recalcComposites();
           renderAll();
         });
       });
@@ -1463,20 +1876,22 @@
       searchInput.addEventListener('input', renderAll);
       jobFilter.addEventListener('change', renderAll);
       showPctToggle.addEventListener('change', () => scoreTable.classList.toggle('hide-pct', !showPctToggle.checked));
+      showDeltaToggle.addEventListener('change', () => scoreTable.classList.toggle('hide-delta', !showDeltaToggle.checked));
       resetSortBtn.addEventListener('click', () => { sortState = { key: 'battlePower', dir: 'desc' }; searchInput.value = ''; jobFilter.value = 'ALL'; renderAll(); });
-      exportCsvBtn.addEventListener('click', exportCsv);
 
       scoreTbody.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-nick]'); if (tr) openDetailModal(tr.getAttribute('data-nick')); });
-      document.getElementById('tab-hof').addEventListener('click', (e) => { const card = e.target.closest('.hof-card[data-nick]'); if (card) openDetailModal(card.getAttribute('data-nick')); });
-      closeModalBtn.addEventListener('click', () => detailModal.classList.remove('open'));
-      detailModal.addEventListener('click', (e) => { if (e.target === detailModal) detailModal.classList.remove('open'); });
-      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { detailModal.classList.remove('open'); githubModal.classList.remove('open'); } });
+      document.getElementById('tab-hof').addEventListener('click', (e) => { const card = e.target.closest('[data-nick]'); if (card) openDetailModal(card.getAttribute('data-nick')); });
 
-      // Restore session if refreshed
+      document.getElementById('closeModalBtn').addEventListener('click', () => detailModal.classList.remove('open'));
+      document.getElementById('closeGuideModalBtn').addEventListener('click', () => guideModal.classList.remove('open'));
+      document.getElementById('cancelGuideBtn').addEventListener('click', () => guideModal.classList.remove('open'));
+      document.getElementById('closeGhModalBtn').addEventListener('click', () => githubModal.classList.remove('open'));
+      document.getElementById('cancelGhBtn').addEventListener('click', () => githubModal.classList.remove('open'));
+      [detailModal, guideModal, githubModal].forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); }));
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') [detailModal, guideModal, githubModal].forEach(m => m.classList.remove('open')); });
+
       const savedRole = sessionStorage.getItem('mkk_guild_role');
-      if (savedRole === 'admin' || savedRole === 'member') {
-        applyAuth(savedRole);
-      }
+      if (savedRole === 'admin' || savedRole === 'member') applyAuth(savedRole);
     })();
   </script>
 </body>
