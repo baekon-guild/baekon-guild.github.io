@@ -760,6 +760,7 @@
 
       let userRole = null;
       let historySnapshots = []; // [{ date: 'YYYY-MM-DD', updatedAt: ISO, members: {...} }]
+      let baseSnapshots = [];
       let selectedSnapIdx = -1;
       let currentSeason = 'default';
       let sortState = { key: 'battlePower', dir: 'desc' };
@@ -1089,6 +1090,7 @@
             throw new Error('데이터가 비어 있습니다.');
           }
 
+          baseSnapshots = historySnapshots.map(s => ({ ...s }));
           selectedSnapIdx = historySnapshots.length - 1;
           uploadView.classList.remove('visible');
           appView.classList.add('visible');
@@ -1152,6 +1154,11 @@
       }
 
       // Admin file upload (adds/updates snapshot)
+      function applyPendingSnapshot(dateStr) {
+        historySnapshots = baseSnapshots.map(s => ({ ...s }));
+        upsertSnapshot(dateStr, pendingUploadMembersObj, new Date().toISOString());
+      }
+
       function handleAdminFile(file) {
         if (userRole !== 'admin' || !file) return;
         const reader = new FileReader();
@@ -1160,6 +1167,7 @@
             const parsed = JSON.parse(e.target.result);
             if (parsed && parsed.version === 2 && Array.isArray(parsed.snapshots)) {
               historySnapshots = parsed.snapshots.sort((a, b) => a.date.localeCompare(b.date));
+              baseSnapshots = historySnapshots.map(s => ({ ...s }));
               pendingUploadMembersObj = null;
               selectedSnapIdx = historySnapshots.length - 1;
               snapshotDateInput.value = historySnapshots[selectedSnapIdx].date;
@@ -1167,7 +1175,7 @@
               pendingUploadMembersObj = parsed;
               const dateStr = toLocalDateStr(file.lastModified ? new Date(file.lastModified) : new Date());
               snapshotDateInput.value = dateStr;
-              upsertSnapshot(dateStr, parsed, new Date().toISOString());
+              applyPendingSnapshot(dateStr);
             } else {
               throw new Error('올바른 길드원 JSON 형식이 아닙니다.');
             }
@@ -1202,12 +1210,8 @@
 
       snapshotDateInput.addEventListener('change', () => {
         if (!pendingUploadMembersObj || !snapshotDateInput.value) return;
-        // Remove previous temporary date entry if it was just added, then re-insert with new date
-        const oldSnap = historySnapshots[selectedSnapIdx];
-        if (oldSnap && oldSnap.members === pendingUploadMembersObj) {
-          historySnapshots.splice(selectedSnapIdx, 1);
-        }
-        upsertSnapshot(snapshotDateInput.value, pendingUploadMembersObj, new Date().toISOString());
+        applyPendingSnapshot(snapshotDateInput.value);
+        publishMsg.textContent = `새 데이터(${Object.keys(historySnapshots[selectedSnapIdx].members).length}명)가 누적 미리보기에 반영되었습니다. (총 ${historySnapshots.length}회 누적)`;
         populateSnapshotSelect();
         renderAll();
       });
@@ -1277,6 +1281,7 @@
             const payload = JSON.stringify({ version: 2, snapshots: historySnapshots }, null, 2);
             await pushFileToGitHub(owner, repo, token, 'data.json', payload, `Update cumulative data.json (${nowStr})`);
             publishMsg.textContent = `✅ GitHub에 누적 데이터(총 ${historySnapshots.length}회)가 성공적으로 반영되었습니다!`;
+            baseSnapshots = historySnapshots.map(s => ({ ...s }));
             pendingUploadMembersObj = null;
           }
           localStorage.setItem('mkk_gh_owner', owner);
