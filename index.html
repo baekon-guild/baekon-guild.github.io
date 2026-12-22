@@ -228,6 +228,8 @@
     .bp-text { font-weight: 800; white-space: nowrap; }
     .composite-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; padding: 4px 10px; border-radius: 10px; font-size: 15px; font-weight: 900; }
     .score-cell { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+    .badge-row { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .score-medal { font-size: 13.5px; line-height: 1; flex-shrink: 0; }
     .score-badge { display: inline-block; min-width: 40px; padding: 3px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 800; }
     .pct-sub { font-size: 11px; font-weight: 700; color: var(--muted); }
     .pct-pos { color: var(--emerald); }
@@ -275,6 +277,9 @@
     .hof-card.silver { border-top: 4px solid #94a3b8; }
     .hof-card.bronze { border-top: 4px solid #c27849; }
     .hof-card.worst { border-top: 4px solid var(--rose); }
+    .hof-card.surge { border-top: 4px solid var(--teal); }
+    .hof-medal.surge { background: var(--teal-soft); color: var(--teal); }
+    .surge-empty { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; font-size: 13.5px; color: var(--muted); }
     .hof-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .hof-medal { font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
     .hof-medal.gold { background: rgba(245,158,11,0.16); color: #d97706; }
@@ -301,8 +306,7 @@
     .comment-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
     .tag-pill { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
 
-    /* Guides & Calculator */
-    .guide-calc-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+    /* Guides */
     .guide-list { display: flex; flex-direction: column; gap: 12px; }
     .guide-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
     .guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
@@ -335,10 +339,7 @@
     .tpl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 560px) { .tpl-grid-2 { grid-template-columns: 1fr; } }
 
-    .calc-inputs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
-    .calc-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .calc-field input { width: 100%; }
-    .calc-result { background: var(--surface-soft); border: 1px solid var(--border); border-left: 4px solid var(--teal); border-radius: 14px; padding: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+
 
     /* Formula */
     .doc-accent-bar { width: 4px; height: 18px; border-radius: 4px; background: var(--accent); display: inline-block; }
@@ -366,11 +367,11 @@
 
     @media (max-width: 980px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .hof-grid, .roster-grid, .all-comments-grid, .guide-calc-grid { grid-template-columns: 1fr; }
+      .hof-grid, .roster-grid, .all-comments-grid { grid-template-columns: 1fr; }
       .avg-diff-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 560px) {
-      .kpi-grid, .avg-diff-grid, .calc-inputs { grid-template-columns: 1fr; }
+      .kpi-grid, .avg-diff-grid { grid-template-columns: 1fr; }
       .header-inner { padding: 0 14px; }
       .brand-title { font-size: 15px; }
       .input { width: 100%; }
@@ -461,7 +462,7 @@
           <button type="button" class="tab-btn active" data-tab="scores">📊 컨텐츠 점수</button>
           <button type="button" class="tab-btn" data-tab="trend">📈 추이 &amp; 변동 리포트</button>
           <button type="button" class="tab-btn" data-tab="hof">🏆 명예의 전당 &amp; 한줄평</button>
-          <button type="button" class="tab-btn" data-tab="guides">📚 공략 &amp; 계산기</button>
+          <button type="button" class="tab-btn" data-tab="guides">📚 공략 &amp; 공지</button>
           <button type="button" class="tab-btn" data-tab="formula">📐 수식 설명</button>
         </div>
 
@@ -577,6 +578,20 @@
         </div>
         <div class="hof-section">
           <div class="section-heading">
+            <h2>🚀 종합 점수 급상승 TOP 3</h2>
+            <span id="surgeScoreBadge" class="sub-badge">직전 주차 대비 (+점)</span>
+          </div>
+          <div id="surgeScoreGrid" class="hof-grid"></div>
+        </div>
+        <div class="hof-section">
+          <div class="section-heading">
+            <h2>⚡ 전투력 급상승 TOP 3</h2>
+            <span id="surgeBpBadge" class="sub-badge">직전 주차 대비 (+%)</span>
+          </div>
+          <div id="surgeBpGrid" class="hof-grid"></div>
+        </div>
+        <div class="hof-section">
+          <div class="section-heading">
             <h2>🩺 WORST 3 문제점 진단</h2>
             <span class="sub-badge">취약 컨텐츠 및 뻥투력 점검</span>
           </div>
@@ -591,61 +606,26 @@
         </div>
       </div>
 
-      <!-- 탭 4: 공략 & 계산기 (기능 5) -->
+      <!-- 탭 4: 공략 & 공지 -->
       <div id="tab-guides" class="tab-panel">
-        <div class="guide-calc-grid">
-          <div class="card" style="margin-bottom:0;">
-            <div class="section-heading">
-              <h2>📚 길드 공략 &amp; 공지 게시판</h2>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" id="addGuideBtn" class="btn btn-primary btn-sm" style="display:none;">+ 새 공략 작성</button>
-                <button type="button" id="publishGuidesBtn" class="btn btn-teal btn-sm" style="display:none;">☁️ 공략 서버 반영</button>
-              </div>
-            </div>
-            <div id="guideFilterBar" class="guide-filter-bar">
-              <button type="button" class="guide-filter-btn active" data-gcat="ALL">전체</button>
-              <button type="button" class="guide-filter-btn" data-gcat="토벌전">토벌전</button>
-              <button type="button" class="guide-filter-btn" data-gcat="대항전">대항전</button>
-              <button type="button" class="guide-filter-btn" data-gcat="불꽃늑대">불꽃늑대</button>
-              <button type="button" class="guide-filter-btn" data-gcat="보스대전">보스대전</button>
-              <button type="button" class="guide-filter-btn" data-gcat="수련장">수련장</button>
-              <button type="button" class="guide-filter-btn" data-gcat="기타/공지">기타/공지</button>
-            </div>
-            <div id="guidesList" class="guide-list"></div>
-          </div>
-
-          <div class="card" style="margin-bottom:0;">
-            <div class="section-heading">
-              <h2>🧮 길드 종합점수 시뮬레이터</h2>
-              <span id="calcSeasonBadge" class="sub-badge">기본 (통합)</span>
-            </div>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-              내 캐릭터를 불러온 뒤 특정 컨텐츠 점수를 올렸을 때 예상 종합 점수와 길드 내 예상 순위를 바로 계산해 볼 수 있습니다.
-            </p>
-            <div style="margin-bottom:10px;">
-              <select id="calcMemberSelect" class="select" style="width:100%;">
-                <option value="">-- 내 캐릭터 불러오기 (직접 입력 가능) --</option>
-              </select>
-            </div>
-            <div class="calc-inputs">
-              <div class="calc-field"><label>토벌전 점수 (0~100)</label><input type="number" id="calc_guild_boss_user" class="input tnum" min="0" max="100" value="80" /></div>
-              <div class="calc-field"><label>대항전 점수 (0~100)</label><input type="number" id="calc_guild_league_user" class="input tnum" min="0" max="100" value="80" /></div>
-              <div class="calc-field"><label>불꽃늑대 점수 (0~100)</label><input type="number" id="calc_inferno_wolf" class="input tnum" min="0" max="100" value="80" /></div>
-              <div class="calc-field"><label>보스대전 점수 (0~100)</label><input type="number" id="calc_guild_versus_user" class="input tnum" min="0" max="100" value="80" /></div>
-              <div class="calc-field"><label>수련장 점수 (0~100)</label><input type="number" id="calc_guild_training_user" class="input tnum" min="0" max="100" value="80" /></div>
-            </div>
-            <div class="calc-result">
-              <div>
-                <div style="font-size:12px; font-weight:700; color:var(--muted);">예상 종합 점수</div>
-                <div id="calcResultScore" class="tnum" style="font-size:26px; font-weight:900; color:var(--teal);">80.0점</div>
-              </div>
-              <div style="text-align:right;">
-                <div style="font-size:12px; font-weight:700; color:var(--muted);">현재 길드 내 예상 순위</div>
-                <div id="calcResultRank" class="tnum" style="font-size:20px; font-weight:900;">-</div>
-                <div id="calcResultDiff" class="tnum" style="font-size:12px; color:var(--muted);"></div>
-              </div>
+        <div class="card">
+          <div class="section-heading">
+            <h2>📚 길드 공략 &amp; 공지 게시판</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="addGuideBtn" class="btn btn-primary btn-sm" style="display:none;">+ 새 공략 작성</button>
+              <button type="button" id="publishGuidesBtn" class="btn btn-teal btn-sm" style="display:none;">☁️ 공략 서버 반영</button>
             </div>
           </div>
+          <div id="guideFilterBar" class="guide-filter-bar">
+            <button type="button" class="guide-filter-btn active" data-gcat="ALL">전체</button>
+            <button type="button" class="guide-filter-btn" data-gcat="토벌전">토벌전</button>
+            <button type="button" class="guide-filter-btn" data-gcat="대항전">대항전</button>
+            <button type="button" class="guide-filter-btn" data-gcat="불꽃늑대">불꽃늑대</button>
+            <button type="button" class="guide-filter-btn" data-gcat="보스대전">보스대전</button>
+            <button type="button" class="guide-filter-btn" data-gcat="수련장">수련장</button>
+            <button type="button" class="guide-filter-btn" data-gcat="기타/공지">기타/공지</button>
+          </div>
+          <div id="guidesList" class="guide-list"></div>
         </div>
       </div>
 
@@ -709,6 +689,12 @@
         <div style="font-size:13px; font-weight:800; margin-bottom:8px;">📈 개인 점수 누적 추이</div>
         <div style="position:relative; height:190px; width:100%;">
           <canvas id="memberTrendChart"></canvas>
+        </div>
+      </div>
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">⚔️ 개인 전투력 변화 추이</div>
+        <div style="position:relative; height:190px; width:100%;">
+          <canvas id="memberBpChart"></canvas>
         </div>
       </div>
     </div>
@@ -861,6 +847,7 @@
 
       let guildChartInstance = null;
       let memberChartInstance = null;
+      let memberBpChartInstance = null;
 
       // DOM
       const fileInput = document.getElementById('fileInput');
@@ -1183,7 +1170,7 @@
           uploadView.classList.remove('visible');
           appView.classList.add('visible');
           populateSnapshotSelect();
-          populateJobAndCalcFilters();
+          populateJobFilter();
           renderAll();
         } catch (err) {
           if (userRole === 'admin') {
@@ -1208,7 +1195,7 @@
               id: 'sample-1',
               category: '공지',
               title: '길드 공략 게시판 안내',
-              body: '관리자로 로그인하면 이 게시판에 토벌전·대항전·세팅 공략을 직접 작성하고 수정할 수 있습니다.\n우측의 시뮬레이터에서 내 캐릭터를 불러와 목표 점수도 계산해 보세요!',
+              body: '관리자로 로그인하면 이 게시판에 토벌전·대항전·세팅 공략 및 공지를 직접 작성하고 수정할 수 있습니다.',
               updatedAt: toLocalDateStr(new Date())
             }
           ];
@@ -1226,7 +1213,7 @@
         snapshotSelect.value = String(selectedSnapIdx);
       }
 
-      function populateJobAndCalcFilters() {
+      function populateJobFilter() {
         const snap = historySnapshots[selectedSnapIdx];
         if (!snap) return;
         const curr = computeSnapshot(snap, getCurrentWeights());
@@ -1234,11 +1221,6 @@
         const prevJob = jobFilter.value;
         jobFilter.innerHTML = '<option value="ALL">전체 직업</option>' + jobs.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
         if (jobs.includes(prevJob)) jobFilter.value = prevJob;
-
-        const calcSel = document.getElementById('calcMemberSelect');
-        const sortedNames = [...curr.members].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-        calcSel.innerHTML = '<option value="">-- 내 캐릭터 불러오기 (직접 입력 가능) --</option>' +
-          sortedNames.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.job)})</option>`).join('');
       }
 
       // Admin file upload (adds/updates snapshot)
@@ -1273,7 +1255,7 @@
             publishMsg.textContent = `새 데이터(${Object.keys(historySnapshots[selectedSnapIdx].members).length}명)가 누적 미리보기에 반영되었습니다. (총 ${historySnapshots.length}회 누적)`;
             publishBanner.classList.add('visible');
             populateSnapshotSelect();
-            populateJobAndCalcFilters();
+            populateJobFilter();
             renderAll();
           } catch (err) {
             showError('JSON 파싱 오류: ' + err.message);
@@ -1414,8 +1396,27 @@
 
         renderScoresTab(curr, prev);
         renderTrendTab();
-        renderHofTab(curr);
-        updateCalculator();
+        renderHofTab(curr, prev);
+      }
+
+      function getWeightedAvgPct(m, weights) {
+        let sum = 0, wSum = 0;
+        for (const c of CONTENT_LIST) {
+          const w = weights[c.key] || 0;
+          if (w > 0 && m.pcts[c.key] !== null) {
+            sum += m.pcts[c.key] * w;
+            wSum += w;
+          }
+        }
+        return wSum > 0 ? sum / wSum : -Infinity;
+      }
+
+      function compareCompositeMembers(a, b, weights) {
+        if (b.composite !== a.composite) return b.composite - a.composite;
+        const pctDiff = getWeightedAvgPct(b, weights) - getWeightedAvgPct(a, weights);
+        if (Math.abs(pctDiff) > 1e-9) return pctDiff;
+        if (a.battlePower !== b.battlePower) return b.battlePower > a.battlePower ? 1 : -1;
+        return a.name.localeCompare(b.name, 'ko');
       }
 
       function renderScoresTab(curr, prev) {
@@ -1479,6 +1480,31 @@
           }
         });
 
+        // Compute Top 3 Medals across ALL members (Tiebreaker: sameJob_pct desc -> battlePower desc -> name asc)
+        const MEDAL_ICONS = ['🥇', '🥈', '🥉'];
+        const compositeMedals = {};
+        const contentMedals = {};
+
+        const sortedCompAll = curr.members
+          .filter(m => m.composite !== null)
+          .sort((a, b) => compareCompositeMembers(a, b, weights));
+        sortedCompAll.slice(0, 3).forEach((m, i) => { compositeMedals[m.name] = MEDAL_ICONS[i]; });
+
+        CONTENT_LIST.forEach(c => {
+          contentMedals[c.key] = {};
+          const sortedC = curr.members
+            .filter(m => m.scores[c.key] !== null)
+            .sort((a, b) => {
+              if (b.scores[c.key] !== a.scores[c.key]) return b.scores[c.key] - a.scores[c.key];
+              const pctA = a.pcts[c.key] ?? -Infinity;
+              const pctB = b.pcts[c.key] ?? -Infinity;
+              if (pctB !== pctA) return pctB - pctA;
+              if (a.battlePower !== b.battlePower) return b.battlePower > a.battlePower ? 1 : -1;
+              return a.name.localeCompare(b.name, 'ko');
+            });
+          sortedC.slice(0, 3).forEach((m, i) => { contentMedals[c.key][m.name] = MEDAL_ICONS[i]; });
+        });
+
         // Rows
         if (list.length === 0) {
           scoreTbody.innerHTML = '<tr><td colspan="8" style="padding:40px 16px; color:var(--muted); text-align:center;">조건에 맞는 길드원이 없습니다.</td></tr>';
@@ -1492,14 +1518,19 @@
           const isNew = prev && !prevM;
           const compDiff = (prevM && m.composite !== null && prevM.composite !== null) ? m.composite - prevM.composite : null;
           const missingMark = m.hasMissing ? '<span class="missing-star">*</span>' : '';
+          const compMedal = compositeMedals[m.name] || '';
 
           const cells = CONTENT_LIST.map(c => {
             const val = m.scores[c.key], pct = m.pcts[c.key];
             const prevVal = prevM ? prevM.scores[c.key] : null;
             const diffHtml = (val !== null && prevVal !== null) ? formatDeltaHtml(val - prevVal, 0) : '';
+            const cMedal = contentMedals[c.key][m.name] || '';
             return `<td class="${weights[c.key] === 0 ? 'col-muted' : ''}">
               <div class="score-cell">
-                <span class="score-badge tnum ${getTierClass(val)}">${val !== null ? val : '-'}</span>
+                <div class="badge-row">
+                  <span class="score-badge tnum ${getTierClass(val)}">${val !== null ? val : '-'}</span>
+                  ${cMedal ? `<span class="score-medal" title="${c.label} ${cMedal}">${cMedal}</span>` : ''}
+                </div>
                 <div style="display:flex; gap:4px; align-items:center;">${formatPct(pct)}${diffHtml}</div>
               </div>
             </td>`;
@@ -1518,7 +1549,10 @@
             <td class="bp-text tnum">${escapeHtml(m.battlePowerFormatted)}</td>
             <td>
               <div class="score-cell">
-                <span class="composite-pill tnum ${getTierClass(m.composite)}">${m.composite !== null ? m.composite.toFixed(1) : '-'}${missingMark}</span>
+                <div class="badge-row">
+                  <span class="composite-pill tnum ${getTierClass(m.composite)}">${m.composite !== null ? m.composite.toFixed(1) : '-'}${missingMark}</span>
+                  ${compMedal ? `<span class="score-medal" title="종합 점수 ${compMedal}">${compMedal}</span>` : ''}
+                </div>
                 ${compDiff !== null ? formatDeltaHtml(compDiff, 1) : ''}
               </div>
             </td>
@@ -1660,11 +1694,11 @@
         `;
       }
 
-      // Feature 4: HOF & All Member Comments
-      function renderHofTab(curr) {
+      // Feature 4: HOF, Surge TOP 3 & All Member Comments
+      function renderHofTab(curr, prev) {
         const weights = getCurrentWeights();
         document.getElementById('hofSeasonBadge').textContent = `${SEASONS[currentSeason].label} 기준`;
-        const valid = curr.members.filter(m => m.composite !== null).sort((a, b) => b.composite - a.composite || (b.battlePower > a.battlePower ? 1 : -1));
+        const valid = curr.members.filter(m => m.composite !== null).sort((a, b) => compareCompositeMembers(a, b, weights));
         const top3 = valid.slice(0, 3);
         const top3Set = new Set(top3.map(m => m.name));
         const rem = valid.filter(m => !top3Set.has(m.name));
@@ -1683,6 +1717,114 @@
             <div class="hof-comment">${ev.text}</div>
           </div>`;
         }).join('');
+
+        // Surge TOP 3: Composite Score (+점) & Battle Power (+%)
+        const surgeScoreEl = document.getElementById('surgeScoreGrid');
+        const surgeBpEl = document.getElementById('surgeBpGrid');
+        const surgeScoreBadge = document.getElementById('surgeScoreBadge');
+        const surgeBpBadge = document.getElementById('surgeBpBadge');
+        const surgeMedals = [
+          { cls: 'gold', label: '🥇 급상승 1위' },
+          { cls: 'silver', label: '🥈 급상승 2위' },
+          { cls: 'bronze', label: '🥉 급상승 3위' }
+        ];
+
+        if (!prev) {
+          surgeScoreBadge.textContent = '비교 데이터 없음';
+          surgeBpBadge.textContent = '비교 데이터 없음';
+          surgeScoreEl.innerHTML = '<div class="surge-empty" style="grid-column:1/-1;">직전 주차 데이터가 없어 종합 점수 급상승 TOP 3를 집계할 수 없습니다.</div>';
+          surgeBpEl.innerHTML = '<div class="surge-empty" style="grid-column:1/-1;">직전 주차 데이터가 없어 전투력 급상승 TOP 3를 집계할 수 없습니다.</div>';
+        } else {
+          surgeScoreBadge.textContent = `${prev.date} → ${curr.date} (+점)`;
+          surgeBpBadge.textContent = `${prev.date} → ${curr.date} (+%)`;
+
+          const scoreSurges = curr.members
+            .map(m => {
+              const pm = prev.map[m.name];
+              if (!pm || m.composite === null || pm.composite === null) return null;
+              const diff = Math.round((m.composite - pm.composite) * 10) / 10;
+              if (diff <= 0) return null;
+              let bestGain = null;
+              CONTENT_LIST.forEach(c => {
+                if (weights[c.key] > 0 && m.scores[c.key] !== null && pm.scores[c.key] !== null) {
+                  const cd = m.scores[c.key] - pm.scores[c.key];
+                  if (cd > 0 && (!bestGain || cd > bestGain.diff)) bestGain = { label: c.label, diff: cd };
+                }
+              });
+              return { m, prevComp: pm.composite, diff, bestGain };
+            })
+            .filter(Boolean)
+            .sort((a, b) => {
+              if (b.diff !== a.diff) return b.diff - a.diff;
+              return compareCompositeMembers(a.m, b.m, weights);
+            })
+            .slice(0, 3);
+
+          if (scoreSurges.length === 0) {
+            surgeScoreEl.innerHTML = '<div class="surge-empty" style="grid-column:1/-1;">직전 주차 대비 종합 점수가 상승한 길드원이 없습니다.</div>';
+          } else {
+            surgeScoreEl.innerHTML = scoreSurges.map((item, idx) => `
+              <div class="hof-card surge" data-nick="${escapeHtml(item.m.name)}">
+                <div class="hof-top">
+                  <div>
+                    <span class="hof-medal ${surgeMedals[idx].cls}">${surgeMedals[idx].label}</span>
+                    <div class="hof-name">${escapeHtml(item.m.name)}</div>
+                    <div class="hof-meta">${item.m.level ? `Lv.${item.m.level}` : 'Lv.-'} · ${escapeHtml(item.m.job)} · ${escapeHtml(item.m.battlePowerFormatted)}</div>
+                  </div>
+                  <div class="hof-score-box">
+                    <div class="hof-score-num tnum" style="color:var(--teal);">+${item.diff.toFixed(1)}</div>
+                    <div class="hof-score-label">종합 점수 상승</div>
+                  </div>
+                </div>
+                <div class="hof-comment tnum">
+                  직전 <strong>${item.prevComp.toFixed(1)}점</strong> → 현재 <strong>${item.m.composite.toFixed(1)}점</strong>으로 대폭 상승!
+                  ${item.bestGain ? ` (특히 <strong>${item.bestGain.label} +${item.bestGain.diff}점</strong> 견인)` : ''}
+                </div>
+              </div>
+            `).join('');
+          }
+
+          const bpSurges = curr.members
+            .map(m => {
+              const pm = prev.map[m.name];
+              if (!pm || pm.battlePower <= 0n || m.battlePower <= pm.battlePower) return null;
+              const bpDiff = m.battlePower - pm.battlePower;
+              const bpPct = Number((bpDiff * 10000n) / pm.battlePower) / 100;
+              if (bpPct <= 0) return null;
+              return { m, prevBpFormatted: pm.battlePowerFormatted, bpDiff, bpDiffFormatted: formatKoreanPower(bpDiff), bpPct };
+            })
+            .filter(Boolean)
+            .sort((a, b) => {
+              if (b.bpPct !== a.bpPct) return b.bpPct - a.bpPct;
+              if (b.bpDiff !== a.bpDiff) return b.bpDiff > a.bpDiff ? 1 : -1;
+              return a.m.name.localeCompare(b.m.name, 'ko');
+            })
+            .slice(0, 3);
+
+          if (bpSurges.length === 0) {
+            surgeBpEl.innerHTML = '<div class="surge-empty" style="grid-column:1/-1;">직전 주차 대비 전투력이 상승한 길드원이 없습니다.</div>';
+          } else {
+            surgeBpEl.innerHTML = bpSurges.map((item, idx) => `
+              <div class="hof-card surge" data-nick="${escapeHtml(item.m.name)}">
+                <div class="hof-top">
+                  <div>
+                    <span class="hof-medal ${surgeMedals[idx].cls}">${surgeMedals[idx].label}</span>
+                    <div class="hof-name">${escapeHtml(item.m.name)}</div>
+                    <div class="hof-meta">${item.m.level ? `Lv.${item.m.level}` : 'Lv.-'} · ${escapeHtml(item.m.job)}</div>
+                  </div>
+                  <div class="hof-score-box">
+                    <div class="hof-score-num tnum" style="color:var(--teal);">+${item.bpPct.toFixed(2)}%</div>
+                    <div class="hof-score-label">전투력 상승률</div>
+                  </div>
+                </div>
+                <div class="hof-comment tnum">
+                  <strong>${escapeHtml(item.prevBpFormatted)}</strong> → <strong>${escapeHtml(item.m.battlePowerFormatted)}</strong><br />
+                  (순증가 <strong>+${escapeHtml(item.bpDiffFormatted)}</strong>)
+                </div>
+              </div>
+            `).join('');
+          }
+        }
 
         document.getElementById('worst3Grid').innerHTML = worst3.map((m, idx) => {
           const ev = evaluateMember(m, weights);
@@ -1873,54 +2015,7 @@
         renderGuidesList();
       });
 
-      // Calculator
-      function updateCalculator() {
-        const weights = getCurrentWeights();
-        document.getElementById('calcSeasonBadge').textContent = SEASONS[currentSeason].label;
-        let wSum = 0, wTotal = 0;
-        for (const c of CONTENT_LIST) {
-          const inp = document.getElementById(`calc_${c.key}`);
-          const w = weights[c.key] || 0;
-          inp.disabled = w === 0;
-          inp.parentElement.style.opacity = w === 0 ? '0.4' : '1';
-          if (w > 0) {
-            const val = Math.max(0, Math.min(100, Number(inp.value) || 0));
-            wSum += val * w;
-            wTotal += w;
-          }
-        }
-        const simScore = wTotal > 0 ? Math.round((wSum / wTotal) * 10) / 10 : 0;
-        document.getElementById('calcResultScore').textContent = `${simScore.toFixed(1)}점`;
 
-        const { curr } = getActivePair();
-        if (!curr) return;
-        const selectedNick = document.getElementById('calcMemberSelect').value;
-        const others = curr.members.filter(m => m.composite !== null && m.name !== selectedNick);
-        const rank = others.filter(m => m.composite > simScore).length + 1;
-        const total = others.length + 1;
-        document.getElementById('calcResultRank').textContent = `${rank}위 / ${total}명`;
-
-        const diffEl = document.getElementById('calcResultDiff');
-        if (selectedNick && curr.map[selectedNick] && curr.map[selectedNick].composite !== null) {
-          const orig = curr.map[selectedNick].composite;
-          const diff = Math.round((simScore - orig) * 10) / 10;
-          diffEl.textContent = `현재(${orig.toFixed(1)}점) 대비 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}점`;
-        } else {
-          diffEl.textContent = '';
-        }
-      }
-
-      document.getElementById('calcMemberSelect').addEventListener('change', (e) => {
-        const { curr } = getActivePair();
-        const m = curr && curr.map[e.target.value];
-        if (m) {
-          CONTENT_LIST.forEach(c => {
-            document.getElementById(`calc_${c.key}`).value = m.scores[c.key] ?? 0;
-          });
-        }
-        updateCalculator();
-      });
-      CONTENT_LIST.forEach(c => document.getElementById(`calc_${c.key}`).addEventListener('input', updateCalculator));
 
       // Member Detail Modal (with personal trend chart)
       function openDetailModal(nick) {
@@ -1964,7 +2059,12 @@
           const points = historySnapshots.slice(-8).map(s => {
             const comp = computeSnapshot(s, weights);
             const found = comp.map[nick];
-            return { date: s.date, composite: found ? found.composite : null, boss: found ? found.scores.guild_boss_user : null };
+            return {
+              date: s.date,
+              composite: found ? found.composite : null,
+              boss: found ? found.scores.guild_boss_user : null,
+              bpNum: (found && found.battlePower > 0n) ? Number(found.battlePower) : null
+            };
           });
 
           memberChartInstance = new Chart(ctx, {
@@ -1972,8 +2072,8 @@
             data: {
               labels: points.map(p => p.date),
               datasets: [
-                { label: '종합 점수', data: points.map(p => p.composite), borderColor: '#c97a2b', backgroundColor: '#c97a2b', borderWidth: 3, tension: 0.25 },
-                { label: '토벌전', data: points.map(p => p.boss), borderColor: '#2563eb', backgroundColor: '#2563eb', borderWidth: 1.8, borderDash: [4, 4], tension: 0.25 }
+                { label: '종합 점수', data: points.map(p => p.composite), borderColor: '#c97a2b', backgroundColor: '#c97a2b', borderWidth: 3, tension: 0.25, spanGaps: true },
+                { label: '토벌전', data: points.map(p => p.boss), borderColor: '#2563eb', backgroundColor: '#2563eb', borderWidth: 1.8, borderDash: [4, 4], tension: 0.25, spanGaps: true }
               ]
             },
             options: {
@@ -1983,6 +2083,61 @@
               scales: {
                 x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
                 y: { min: 0, max: 100, ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+              }
+            }
+          });
+
+          // Personal Battle Power Trend Chart (separate scale)
+          const bpCtx = document.getElementById('memberBpChart').getContext('2d');
+          if (memberBpChartInstance) memberBpChartInstance.destroy();
+          const bpColor = isDark ? '#34b8a4' : '#1d8a7a';
+
+          memberBpChartInstance = new Chart(bpCtx, {
+            type: 'line',
+            data: {
+              labels: points.map(p => p.date),
+              datasets: [
+                {
+                  label: '전투력',
+                  data: points.map(p => p.bpNum),
+                  borderColor: bpColor,
+                  backgroundColor: bpColor,
+                  borderWidth: 3,
+                  tension: 0.25,
+                  pointRadius: 4,
+                  spanGaps: true
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { labels: { color: textColor, font: { size: 11, weight: '700' } } },
+                tooltip: {
+                  callbacks: {
+                    label: (context) => {
+                      const val = context.parsed.y;
+                      if (val === null || val === undefined || !Number.isFinite(val)) return '전투력: -';
+                      return `전투력: ${formatKoreanPower(BigInt(Math.max(0, Math.round(val))))}`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
+                y: {
+                  ticks: {
+                    color: textColor,
+                    font: { size: 11 },
+                    callback: (value) => {
+                      const num = Number(value);
+                      if (!Number.isFinite(num)) return '';
+                      return formatKoreanPower(BigInt(Math.max(0, Math.round(num))));
+                    }
+                  },
+                  grid: { color: gridColor }
+                }
               }
             }
           });
@@ -2020,7 +2175,7 @@
 
       snapshotSelect.addEventListener('change', () => {
         selectedSnapIdx = Number(snapshotSelect.value);
-        populateJobAndCalcFilters();
+        populateJobFilter();
         renderAll();
       });
 
