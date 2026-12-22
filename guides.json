@@ -1,5 +1,21 @@
 [
   {
+    "id": "g_1797959984152",
+    "category": "기타/공지",
+    "title": "데이터 출처",
+    "template": {
+      "artifactReq": "",
+      "artifactRec": "",
+      "compMain": "",
+      "compSubReq": "",
+      "compSubRec": "",
+      "equip": "",
+      "build": "https://mkk.gg/guild/scania29/%EB%B0%B1%EC%98%A8"
+    },
+    "body": "",
+    "updatedAt": "2026-12-23"
+  },
+  {
     "id": "g_1797829636229",
     "category": "토벌전",
     "title": "길드 토벌전",
