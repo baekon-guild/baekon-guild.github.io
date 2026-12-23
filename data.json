@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "defaultSeason": "colosseum",
   "snapshots": [
     {
       "date": "2026-12-14",
