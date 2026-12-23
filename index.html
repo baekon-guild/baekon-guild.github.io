@@ -393,7 +393,7 @@
     <div class="header-inner">
       <div class="brand">
         <div class="brand-badge">M</div>
-        <span class="brand-title">백온 길드원 컨텐츠 테이블 by 물범</span>
+        <span class="brand-title">백온 길드원 정리 by 물범</span>
         <span id="guildPill" class="guild-pill"></span>
         <span id="roleBadge" class="role-badge"></span>
       </div>
@@ -592,8 +592,8 @@
         </div>
         <div class="hof-section">
           <div class="section-heading">
-            <h2>🩺 WORST 3 문제점 진단</h2>
-            <span class="sub-badge">취약 컨텐츠 및 뻥투력 점검</span>
+            <h2>🛠️ 컨텐츠 점검 필요</h2>
+            <span class="sub-badge">세팅 보완 시 점수 상승 여력이 큰 인원</span>
           </div>
           <div id="worst3Grid" class="hof-grid"></div>
         </div>
@@ -1084,8 +1084,8 @@
         if (m.composite !== null && (m.composite < 50 || lowItems.length >= Math.ceil(active.length * 0.6))) {
           const worstNames = sortedAsc.slice(0, 2).map(x => `${x.label}(${x.score}점)`).join(', ');
           return {
-            tag: '뻥투 의심', tagCls: 'tier-c',
-            text: `<strong>과한 '뻥투(뻥투력)' 의심!</strong> 전투력(${m.battlePowerFormatted}) 대비 동일 직업군 실력 점수가 전반적으로 크게 낮습니다. 특히 <strong>${worstNames}</strong> 세팅·컨트롤 전반 점검이 필요합니다.${missingNote}`
+            tag: '컨텐츠 점검 필요', tagCls: 'tier-c',
+            text: `전투력(${m.battlePowerFormatted}) 대비 동일 직업군 실력 점수가 다소 낮은 편입니다. 특히 <strong>${worstNames}</strong> 세팅·프리셋을 점검하면 점수를 크게 끌어올릴 수 있습니다.${missingNote}`
           };
         }
         if (veryLowItems.length > 0) {
@@ -1102,8 +1102,8 @@
           };
         }
         return {
-          tag: '경미한 뻥투 경향', tagCls: 'tier-b',
-          text: `전반적인 실력 효율이 동투력 평균권에 머물러 있어 <strong>경미한 뻥투력 경향</strong>이 보입니다. 우선 <strong>${worst.label}(${worst.score}점)</strong>부터 세팅 점검을 권장합니다.${missingNote}`
+          tag: '세팅 보완 권장', tagCls: 'tier-b',
+          text: `전반적인 실력 효율이 동투력 평균권입니다. 우선 <strong>${worst.label}(${worst.score}점)</strong>부터 프리셋을 점검하면 한 단계 더 도약할 수 있습니다.${missingNote}`
         };
       }
 
@@ -1831,7 +1831,7 @@
           const chips = CONTENT_LIST.filter(c => weights[c.key] > 0).map(c => `<span class="mini-chip tnum ${m.scores[c.key] !== null && m.scores[c.key] < 50 ? 'weak' : ''}">${c.label} ${m.scores[c.key] ?? '미참여'}</span>`).join('');
           return `<div class="hof-card worst" data-nick="${escapeHtml(m.name)}">
             <div class="hof-top">
-              <div><span class="hof-medal worst">⚠️ 점검 필요 #${idx + 1}</span><div class="hof-name">${escapeHtml(m.name)}</div><div class="hof-meta">${m.level ? `Lv.${m.level}` : 'Lv.-'} · ${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)}</div></div>
+              <div><span class="hof-medal worst">🔍 점검 권장 #${idx + 1}</span><div class="hof-name">${escapeHtml(m.name)}</div><div class="hof-meta">${m.level ? `Lv.${m.level}` : 'Lv.-'} · ${escapeHtml(m.job)} · ${escapeHtml(m.battlePowerFormatted)}</div></div>
               <div class="hof-score-box"><div class="hof-score-num tnum" style="color:var(--rose);">${m.composite.toFixed(1)}</div><div class="hof-score-label">종합 점수</div></div>
             </div>
             <div class="hof-mini-stats">${chips}</div>
